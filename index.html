@@ -40,7 +40,7 @@
 <body>
 <main>
 <header><h1>Review Calendar</h1><p>Turn a study date and your own review intervals into an interactive month view and an importable calendar.</p><p lang="zh-CN">输入学习日期和间隔天数，预览跨月复习计划，导出到手机或桌面日历。</p></header>
-<section><div class="grid"><label>Topic · 主题<input id="topic" maxlength="160" value="Optics review"></label><label>Study date · 学习日期<input id="day" type="date"></label></div><label>Days after study · 相对学习日的天数<input id="intervals" value="1, 3, 7, 14, 30"></label><small>Each offset is measured from the original date. Use 0 to include the study day.</small><div class="actions"><button id="build" class="primary">Build plan · 生成计划</button><button id="save" disabled>Export .ics · 导出日历</button></div></section>
+<section><div class="grid"><label>Topic · 主题<input id="topic" maxlength="160" value="Optics review"></label><label>Reference date · 学习日或演出日<input id="day" type="date"></label></div><label>Day intervals · 间隔天数<input id="intervals" value="1, 3, 7, 14, 30"></label><label>Schedule direction · 排练安排<select id="direction"><option value="after">After study · 学习后复习</option><option value="before">Before performance · 演出前倒排</option></select></label><small>Each interval is measured from the reference date in the selected direction. Use 0 to include that date.</small><div class="actions"><button id="build" class="primary">Build plan · 生成计划</button><button id="save" disabled>Export .ics · 导出日历</button></div></section>
 <section><div class="actions"><button id="prev" aria-label="Previous month">←</button><h2 id="month"></h2><button id="next" aria-label="Next month">→</button></div><table class="month"><thead><tr><th>Mo</th><th>Tu</th><th>We</th><th>Th</th><th>Fr</th><th>Sa</th><th>Su</th></tr></thead><tbody id="grid"></tbody></table><h2>Review dates · 复习日期</h2><ol id="list"></ol></section>
 <p id="status" role="status" aria-live="polite"></p>
 <footer>Runs locally in your browser · <a href="https://github.com/DamienHarry/review-calendar-ics">Source and usage</a> · MIT</footer>
@@ -60,7 +60,7 @@ function downloadText(name, content, type = "text/plain;charset=utf-8") {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-function buildPlan(topic, day, raw) {
+function buildPlan(topic, day, raw, direction = "after") {
   topic = topic.trim();
   const base = new Date(day + "T12:00:00Z");
   if (!topic || topic.length > 160) throw Error("Enter a topic of 1–160 characters.");
@@ -70,11 +70,12 @@ function buildPlan(topic, day, raw) {
   const offsets = [...new Set(items.map(Number))].sort((a,b) => a-b);
   if (offsets.length > 150) throw Error("Use at most 150 different offsets.");
   return offsets.map(offset => {
-    const date = new Date(+base + offset * 86400000);
+    const signedOffset = direction === "before" ? -offset : offset;
+    const date = new Date(+base + signedOffset * 86400000);
     const dayAfter = new Date(+date + 86400000);
-    if (dayAfter.getUTCFullYear() > 9999) throw Error("Plan exceeds the supported year range.");
-    return {topic, offset, date:date.toISOString().slice(0,10), end:dayAfter.toISOString().slice(0,10)};
-  });
+    if (date.getUTCFullYear() < 1 || dayAfter.getUTCFullYear() > 9999) throw Error("Plan exceeds the supported year range.");
+    return {topic, offset:signedOffset, date:date.toISOString().slice(0,10), end:dayAfter.toISOString().slice(0,10)};
+  }).sort((a,b) => a.date.localeCompare(b.date));
 }
 function icsText(s) { return s.replace(/\\/g,"\\\\").replace(/\r\n?|\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;"); }
 function foldLine(s) {
@@ -110,7 +111,7 @@ function displayMonth() {
       if (d.getUTCMonth() === view.getUTCMonth()) {
         cell.textContent = d.getUTCDate();
         const item = plan.find(x => x.date === d.toISOString().slice(0,10));
-        if (item) { cell.className = "due"; const mark=document.createElement("small"); mark.textContent="+" + item.offset; cell.append(mark); }
+        if (item) { cell.className = "due"; const mark=document.createElement("small"); mark.textContent=(item.offset>=0?"+":"")+item.offset; cell.append(mark); }
       }
       d.setUTCDate(d.getUTCDate()+1);
     }
@@ -120,13 +121,13 @@ function invalidate() { plan=[]; $("save").disabled=true; $("list").replaceChild
 function build() {
   invalidate();
   try {
-    plan=buildPlan($("topic").value,$("day").value,$("intervals").value);
+    plan=buildPlan($("topic").value,$("day").value,$("intervals").value,$("direction").value);
     view=new Date(plan[0].date.slice(0,7)+"-01T12:00:00Z"); displayMonth();
-    for(const x of plan) { const item=document.createElement("li"); item.textContent=x.date+" · Day +"+x.offset; $("list").append(item); }
+    for(const x of plan) { const item=document.createElement("li"); item.textContent=x.date+" · Day "+(x.offset>=0?"+":"")+x.offset; $("list").append(item); }
     $("save").disabled=false; statusMessage(plan.length+" review dates scheduled.");
   } catch(e) { statusMessage(e.message,true); }
 }
-for(const key of ["day","topic","intervals"]) $(key).oninput=invalidate;
+for(const key of ["day","topic","intervals","direction"]) $(key).oninput=invalidate;
 $("build").onclick=build;
 $("prev").onclick=()=>{if(view){view.setUTCMonth(view.getUTCMonth()-1);displayMonth();}};
 $("next").onclick=()=>{if(view){view.setUTCMonth(view.getUTCMonth()+1);displayMonth();}};

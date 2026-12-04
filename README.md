@@ -18,6 +18,10 @@ Import the exported `.ics` into a calendar that supports iCalendar. Events are a
 
 If you find an edge case, open an issue with a small, non-sensitive input, the expected output, and the browser you used. Fixes and accessibility improvements are welcome.
 
+## Count back from opening night
+
+Choose **Before performance** and use the date field for the performance. Intervals `0, 1, 7` create opening night and rehearsals one and seven days before it. The month view, ordered list and exported all-day calendar use the same dates. Forward review plans remain the default.
+
 ## License
 
 [MIT](./LICENSE).
