@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Plan study dates or rehearsals, check days off, find nearby reference dates and save a local all-day iCalendar file.">
+  <meta name="description" content="Balance reviews around days off and daily limits. Explain a shortage, adjust a date window and export local all-day iCalendar events.">
   <title>Review Calendar</title>
   <style>
     :root { --ink:#19292d; --muted:#506064; --line:#c7d1cd; --paper:#fafbf7; --accent:#4d4a87; }
@@ -60,11 +60,211 @@
       .grid{gap:.1rem}
       h2{font-size:1rem}
     }
+    [hidden]{display:none!important}
+#classic{color-scheme:light}
+.planLink{margin-top:12px;border:1px solid var(--accent);font-weight:650;display:inline-block;padding:10px 16px;background:#efecff;border-radius:8px;text-decoration:none}
+body.planning{
+  --paper:#f5f5fa;--card:#fff;--muted:#5a6074;--ink:#1f233a;--line:#dcdfe9;
+  --accent:#5342a6;--tint:#f0edff;--active:#5945bb;--highlight:#8066de;--border:#9da1b4;
+  --warm:#904112;--wash:#fff4e3;--warmline:#f3cf9b;--leaf:#0d6951;--mint:#e4f6ee;--hatch:#c8ccdb;
+  color-scheme:light;
+}
+#planner{margin:0 auto 36px;width:min(94%,1170px);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#planner p{margin:0}
+#planner h1,#planner h2,#planner h3{margin:0;line-height:1.25;font-family:inherit;font-weight:700;letter-spacing:-.025em}
+#planner h1{font-size:clamp(26px,3.2vw,34px)}
+#planner h2{font-size:18px}
+#planner h3{font-size:16px}
+.pnav,.pintro,.pline,.pbrand,.pbar,#planner footer,.plegend,.plegend span,.pfilters,.ptally{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.pnav,.pintro,.pline,#planner footer{justify-content:space-between}
+.pnav{padding:17px 1px;border-bottom:1px solid var(--line)}
+.pbrand{font-size:20px;gap:11px;font-weight:750;letter-spacing:-.03em}
+.pnav .pbar{gap:18px}
+.pnav a,#planner footer a{color:var(--accent);font-size:14px;text-underline-offset:3px;font-weight:600}
+.pintro{padding:25px 0 22px;gap:14px}
+#planner .pintro p{margin-top:6px;color:var(--muted)}
+#planner :is(button,input,textarea){color:var(--ink);background:var(--card);border:1px solid var(--border);font:inherit;line-height:1.35;border-radius:8px}
+#planner button{min-height:37px;font-size:14px;padding:8px 13px;font-weight:630;cursor:pointer}
+#planner button:disabled{cursor:default;opacity:.55}
+#planner button:hover:not(:disabled){border-color:var(--accent);background:var(--tint);color:var(--accent)}
+#planner :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#planner .pbar a:focus-visible{outline-offset:4px}
+#planner .pprimary{color:white;background:var(--active);border-color:var(--active)}
+#planner .pprimary:hover:not(:disabled){color:white;background:#493893}
+#planner .plink{color:var(--accent);border-color:transparent;background:transparent;padding:5px 4px;min-height:32px}
+#planner .pflash:not(:empty){margin:0 0 15px;background:var(--tint);padding:10px 15px;border-radius:8px;color:var(--accent);font-weight:600}
+#planner .pflash[data-error]{color:var(--warm);background:var(--wash);border:1px solid var(--warmline)}
+.pgrid{display:grid;grid-template-columns:minmax(337px, .94fr) minmax(0,2fr);gap:21px;align-items:start}
+.pdesk{display:grid;min-width:0;gap:16px}
+.pbox{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:21px}
+#planner label,.ptopic{display:block;font-size:14px;font-weight:570;margin:10px 0 0;min-width:0}
+#planner .pline label{margin:0}
+#planner input:not([type=checkbox]),#planner textarea{width:100%;min-width:0;padding:9px 10px;font-weight:450;margin-top:5px;font-size:15px}
+#planner input[type=date]{padding:8px;font-size:14px;min-height:40px;max-width:100%}
+#planner textarea{min-height:54px;font:14px/1.35 ui-monospace,monospace}
+#planner textarea::placeholder{color:var(--muted);opacity:.88}
+#planner .pcheck{display:flex;gap:8px;align-items:center;font-weight:500;margin:12px 0}
+#planner .pcheck input{margin:0;width:18px;height:18px;flex:0 0 auto;accent-color:var(--accent)}
+.ppair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+#planner .ptopic{display:grid;align-items:center;grid-template-columns:10px minmax(64px,1fr) minmax(135px,1.12fr) 26px;gap:6px}
+#planner .ptopic input{margin:0;padding:8px;min-height:40px}
+#planner .ptopic button{padding:0;font-size:19px;font-weight:400;color:var(--muted);border:none;min-height:30px}
+.pdot{display:inline-block;flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:var(--dot)}
+.pbreak{margin:20px 0 18px;border-top:1px solid var(--line)}
+#planner details{margin:13px 0 0;padding-top:12px;font-size:14px}
+#planner summary{min-height:26px;font-weight:630}
+#planner details[open] summary{margin-bottom:5px}
+#planner .phint,#planner .phelp p,#planner .pnotice p{color:var(--muted);font-size:14px;margin-top:9px}
+#planner #planSolve{margin-top:15px;width:100%}
+#pendingChange{color:var(--warm)!important}
+.pnotice{padding:6px 14px 14px;border-radius:10px;margin-top:8px;background:var(--paper);border:1px solid var(--line)}
+#planner .pnotice .pbar{margin-top:12px}
+#dayList{max-height:140px;overflow:auto}
+.overview{padding:23px 24px}
+.pchip{color:var(--warm);background:var(--wash);border:1px solid var(--warmline);font-weight:650;font-size:14px;padding:4px 11px;border-radius:40px}
+.pchip[data-fit]{background:var(--mint);color:var(--leaf);border-color:transparent}
+#planMetrics{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;margin:18px 0 19px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+#planMetrics div{border-left:1px solid var(--line);padding:0 14px;display:flex;flex-direction:column;gap:4px}
+#planMetrics div:first-child{border:none;padding-left:0}
+#planMetrics div:last-child{padding-right:0}
+#planMetrics strong{font-size:26px;letter-spacing:-.04em;line-height:1.2}
+#planMetrics div:first-child strong{color:var(--accent)}
+#planMetrics span{font-size:13px;color:var(--muted);font-weight:530}
+.pdate{margin-bottom:12px}
+#planner .pdate button{min-height:32px;min-width:34px;border-color:var(--line);font-size:17px;padding:3px 7px}
+#weekGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+#planner .pday{position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:6px;
+  font-size:14px;background:var(--paper);border:1px solid transparent;padding:10px 2px;min-width:0;border-radius:10px}
+#planner .pday[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--tint)}
+#planner .pday[data-conflict=true]{border-color:var(--warmline);background:var(--wash)}
+.pweekday{color:var(--muted);font-size:13px;font-weight:500}
+.pday strong{font-size:17px;line-height:1.05}
+.pbars{width:86%;height:74px;align-items:flex-end;display:flex;justify-content:center;gap:5px;margin:4px 0 1px;border-bottom:1px solid var(--line)}
+.pbars i{display:block;width:29%;max-width:21px;border-radius:4px 4px 0 0}
+.pbars .ptarget,.plegend .ptarget{background:var(--hatch);border:1px solid var(--border)}
+.pbars .pplaced,.plegend .pplaced{background:var(--highlight)}
+.pbars .poff,.plegend .poff{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--border) 3px 5px)}
+.pday .poff{height:100%;max-width:45px;width:95%}
+.pday .pratio{font-size:14px;font-weight:660}
+.plegend{font-size:13px;color:var(--muted);gap:6px 16px;margin:14px 0}
+.plegend span{gap:6px}
+.plegend>span:last-child{margin-left:auto}
+.plegend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+#dayDetail:not([hidden]){display:grid;gap:8px;margin:12px 0;padding:13px 16px;background:var(--tint);border-radius:10px}
+#dayDetail .pbar{margin-top:4px}
+#dayDetail p{font-size:14px}
+#planner #dayDetail input{width:70px;margin:0}
+#advisory{padding:16px 18px;background:var(--wash);border:1px solid var(--warmline);border-radius:12px}
+#advisory h3,#advisory summary{color:var(--warm)}
+#advisory[data-fit]{background:var(--mint);border-color:transparent}
+#advisory[data-fit] h3{color:var(--leaf)}
+#planner #advisory p{font-size:14px;margin:6px 0}
+#advisory .pbar{margin-top:12px}
+#planner #advisory details{border-top:none;margin-top:9px;padding:0}
+#advisory ul{margin:4px 0;padding-left:20px;max-height:225px;overflow:auto}
+#changeLog{margin-top:14px;font-size:14px}
+.pfilters{gap:4px}
+#planner .pfilters button{background:var(--paper);border:1px solid transparent;padding:6px 10px;font-size:13px;min-height:32px}
+#planner .pfilters button[aria-pressed=true]{background:var(--tint);color:var(--accent);border-color:var(--accent)}
+#reviewRows{margin-top:15px}
+.prline{display:grid;grid-template-columns:minmax(100px,1.4fr) 1fr 1fr minmax(70px,.8fr);gap:8px;align-items:center;font-size:14px;padding:11px 4px;border-top:1px solid var(--line)}
+.prline.phead{color:var(--muted);font-size:13px;font-weight:520;padding:8px 4px}
+.prline .psub{display:flex;align-items:center;gap:9px}
+.prline .psub span{min-width:0}
+.prline small{font-size:13px;display:block}
+.pkind{color:var(--muted);font-size:13px}
+.pkind[data-kind=moved]{color:var(--accent);font-weight:600}
+.pkind[data-kind=missing]{color:var(--warm);font-weight:600}
+#planPages:not(:empty){border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+#planner .pexports .pbar{margin:14px 0}
+#planner .phelp{padding:18px 22px;margin:0}
+#planner .phelp p{line-height:1.6}
+#planner footer{margin-top:20px;color:var(--muted);font-size:14px}
+@media(max-width:1050px){
+ .pgrid{gap:15px}.pbox{padding:17px}
+ #planner .pday{gap:5px}#weekGrid{gap:4px}#planMetrics div{padding:0 8px}
+ .plegend>span:last-child{margin-left:0}
+}
+@media(max-width:915px){
+ #planner{max-width:750px}
+ .pgrid{grid-template-columns:minmax(0,1fr)}
+ #planner .ppair{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .pdesk{display:contents}
+ .overview{order:-1}
+ .pcontrols{order:0}
+ .pnav .pbar{gap:10px}
+}
+@media(max-width:670px){
+ .pnav{padding:13px 0}.pnav .pbar{width:100%;gap:6px 14px}
+ .pnav .pbar a{font-size:13px}
+ .pintro{padding:18px 0}
+ #planner .ppair{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #planMetrics{margin:14px 0;padding-bottom:14px}
+ #planMetrics strong{font-size:21px}
+ #planMetrics span{font-size:12px}
+ .pbars{height:50px;gap:3px}
+ .prline{grid-template-columns:1.2fr 1fr 1fr .85fr;font-size:13px;gap:5px}
+ .prline .psub{gap:5px}
+ #planner .pday{padding:8px 0}
+ .pday .pratio,.pweekday{font-size:12px}
+ .plegend{gap:5px 12px;font-size:12px;margin:11px 0}
+ #planner h2{font-size:17px}
+}
+@media(max-width:480px){
+ #planner{width:calc(100% - 20px);font-size:14px}
+ #planner h1{font-size:24px}
+ .pbrand{font-size:18px;gap:7px}
+ .pnav{position:relative}
+ #planner .pnav #planLang{position:absolute;right:0;top:13px;min-height:35px;padding:6px 10px;font-size:13px}
+ .pnav .pbar{justify-content:space-between}
+ .pbox{padding:14px 12px}
+ #planMetrics{grid-template-columns:1fr 1fr;gap:13px 0}
+ #planMetrics div{padding-left:12px;gap:1px}
+ #planMetrics div:nth-child(odd){padding-left:0;border:none}
+ #planMetrics span{font-size:13px}
+ #planner h2{font-size:16px}
+ .pday strong{font-size:15px}
+ #weekGrid{gap:3px}
+ #planner .ptopic{grid-template-columns:8px minmax(0,1fr) 130px 24px;gap:4px}
+ #planner input[type=date]{font-size:13px;padding:5px}
+ .ptopic .pdot{width:8px;height:8px}
+ .pintro .pbar,.pintro button{flex:1 1 auto}
+ #planner .pline h2{margin-bottom:2px}
+ #advisory{padding:13px 12px}
+ #planner .pfilters button{font-size:12px;padding:6px 7px}
+ .prline{grid-template-columns:1fr 1fr;font-size:14px;gap:7px}
+ .prline.phead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+ .prline .psub{grid-column:1;grid-row:1;align-items:baseline}
+ .prline small{display:inline;padding-left:4px}
+ .prline .pkind{grid-column:2;grid-row:1;text-align:right}
+ .prline time,.prline .pnone{color:var(--muted);font-size:13px}
+ .prline time:before,.prline .pnone:before{content:attr(data-label);display:block;font-size:12px;margin-bottom:1px}
+ .prline .pactual{text-align:right}
+ .pbar button{max-width:100%}
+ #planner .pnav a{padding:4px 0}
+}
+@media(prefers-color-scheme:dark){
+ body.planning{
+  --paper:#161721;--card:#212230;--ink:#f3f3fe;--muted:#bdc1d8;--line:#414355;
+  --accent:#cbc2ff;--tint:#373256;--border:#7f849f;--warm:#ffca99;--wash:#372a21;--warmline:#70462e;
+  --leaf:#8ceaca;--mint:#19372f;--highlight:#a895ff;--hatch:#555971;color-scheme:dark
+ }
+}
+@media print{
+ .pnav,.pcontrols,.pexports,.phelp,button,.pfilters,.plegend span:last-child,#dayDetail{display:none!important}
+ #planner{width:100%;margin:0}
+ .pgrid,.pdesk{display:block}
+ .prline,.overview{break-inside:avoid}
+ .pbox{margin-bottom:12px}
+}
+.psr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+
   </style>
 </head>
 <body>
-<main>
-<header><h1>Review Calendar</h1><p>Turn a study date and your own review intervals into an interactive month view and an importable calendar.</p><p lang="zh-CN">输入学习日期和间隔天数，预览跨月复习计划，导出到手机或桌面日历。</p></header>
+<main id="classic">
+<header><h1>Review Calendar</h1><p>Turn a study date and your own review intervals into an interactive month view and an importable calendar.</p><p lang="zh-CN">输入学习日期和间隔天数，预览跨月复习计划，导出到手机或桌面日历。</p>
+<a class="planLink" id="openPlanner" href="#balance">Balance multiple topics · 多科复习排期 <span aria-hidden="true">→</span></a></header>
 <section><div class="grid"><label>Topic · 主题<input id="topic" maxlength="160" value="Optics review"></label><label>Reference date · 学习日或演出日<input id="day" type="date"></label></div><label>Day intervals · 间隔天数<input id="intervals" maxlength="3000" value="1, 3, 7, 14, 30"></label><label>Schedule direction · 排练安排<select id="direction"><option value="after">After study · 学习后复习</option><option value="before">Before performance · 演出前倒排</option></select></label><small>Each interval is measured from the reference date in the selected direction. Use 0 to include that date.</small>
 <details id="availability">
   <summary>Check days off · 核对不可用日期</summary>
@@ -83,6 +283,139 @@
 <section><div class="actions"><button id="prev" aria-label="Previous month">←</button><h2 id="month"></h2><button id="next" aria-label="Next month">→</button></div><table class="month" aria-labelledby="month"><thead><tr><th>Mo</th><th>Tu</th><th>We</th><th>Th</th><th>Fr</th><th>Sa</th><th>Su</th></tr></thead><tbody id="grid"></tbody></table><h2>Review dates · 复习日期</h2><ol id="list"></ol></section>
 <footer>Runs locally in your browser · <a href="https://github.com/DamienHarry/review-calendar-ics">Source and usage</a> · MIT</footer>
 </main>
+<main id="planner" hidden>
+  <nav class="pnav" aria-label="Review Calendar">
+    <div class="pbrand">
+      <svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true">
+        <rect x="1" y="3" width="38" height="36" rx="11" fill="#5747ad"/>
+        <path d="M12 2V9M28 2V9M7.5 14.5H32.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        <path d="M11 23.5L17 29.5L29 19" stroke="#c4f9d0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Review Calendar
+    </div>
+    <div class="pbar">
+      <a id="openClassic" href="#single" data-cn="单科与演出">Single topic &amp; rehearsals</a>
+      <button id="planLang" type="button">中文</button>
+      <a id="offlineCopy" download="review-calendar.html" data-cn="下载离线版">Save offline</a>
+    </div>
+  </nav>
+  <div class="pintro">
+    <div><h1 id="planHeading" tabindex="-1" data-cn="多科复习排期">Balance your reviews</h1>
+      <p data-cn="保留学习日，按每日上限排期。每科每天最多一次。">Keep study dates fixed. Set a daily limit and review each topic at most once a day.</p>
+    </div>
+    <div class="pbar">
+      <button type="button" id="planSample" data-cn="载入示例">Load example</button>
+      <button type="button" id="planImport" data-cn="导入 JSON">Open JSON</button>
+      <input id="planFile" type="file" accept=".json,application/json" aria-label="JSON" hidden>
+    </div>
+  </div>
+  <div class="pflash" id="planMessage" role="status" aria-live="polite"></div>
+  <div class="pgrid">
+    <aside class="pbox pcontrols" aria-labelledby="pSubjects">
+      <form id="planForm" novalidate autocomplete="off">
+        <div class="pline"><h2 id="pSubjects" data-cn="科目与学习日">Topics &amp; study dates</h2>
+          <button type="button" id="addTopic" class="plink" data-cn="＋ 添加">+ Add</button>
+        </div>
+        <div id="topicRows"></div>
+        <label><span data-cn="距学习日的天数">Days after studying</span>
+          <input id="planDays" type="text" value="1, 3, 7" maxlength="140" spellcheck="false">
+        </label>
+        <div class="pbreak"></div>
+        <h2 data-cn="可用时间">Availability</h2>
+        <div class="ppair">
+          <label><span data-cn="从">From</span><input id="planFrom" type="date"></label>
+          <label><span data-cn="到（含当天）">Through</span><input id="planThrough" type="date"></label>
+          <label><span data-cn="每天上限（次）">Reviews per day</span>
+            <input id="planLimit" type="number" min="1" max="24" step="1" inputmode="numeric" value="2">
+          </label>
+          <label><span data-cn="最多前后挪动（天）">Flexibility (± days)</span>
+            <input id="planFlex" type="number" min="0" max="14" step="1" inputmode="numeric" value="1">
+          </label>
+        </div>
+        <label class="pcheck"><input id="planWeekends" type="checkbox"><span data-cn="周六、周日休息">Keep weekends free</span></label>
+        <div class="pline">
+          <label for="planOff" data-cn="休息日">Days off</label>
+          <button type="button" id="openDays" class="plink" data-cn="读取 .ics">Open .ics</button>
+          <input id="offFile" type="file" accept=".ics,text/calendar" aria-label="iCalendar" hidden>
+        </div>
+        <textarea id="planOff" spellcheck="false" maxlength="5200" rows="2" placeholder="2028-02-29"></textarea>
+        <div id="daysPreview" hidden class="pnotice">
+          <p id="daysCount"></p>
+          <label class="pcheck"><input type="checkbox" id="includeFree"><span data-cn="包含标记为空闲的全天事件">Include all-day events marked free</span></label>
+          <p id="dayList"></p>
+          <div class="pbar"><button type="button" id="applyDays" data-cn="设为休息日">Apply days off</button>
+            <button type="button" id="cancelDays" class="plink" data-cn="取消">Cancel</button></div>
+        </div>
+        <details id="specials">
+          <summary id="limitsLabel">Daily overrides</summary>
+          <p class="phint" data-cn="单日上限优先于周末规则。每行填写日期和次数，不能和休息日重复。">Overrides take priority over weekends. Enter one date and limit per line, excluding days off.</p>
+          <label for="planSpecial" data-cn="日期与次数">Date and limit</label>
+          <textarea id="planSpecial" maxlength="6200" rows="2" placeholder="2028-02-28 3" spellcheck="false"></textarea>
+        </details>
+        <button class="pprimary" id="planSolve" type="submit" data-cn="重新排期">Recalculate</button>
+        <p id="pendingChange" class="phint" hidden data-cn="输入有改动，请重新排期后再导出。">Your inputs changed. Recalculate before saving.</p>
+      </form>
+    </aside>
+    <div class="pdesk">
+      <div class="pbox overview">
+        <div class="pline">
+          <h2 id="summaryHeading" data-cn="本期安排">Schedule</h2>
+          <span class="pchip" role="status" aria-live="polite" id="planBadge"></span>
+        </div>
+        <div id="planMetrics"></div>
+        <div class="pline pdate">
+          <strong id="rangeText"></strong>
+          <div class="pbar">
+            <button id="pageBack" type="button" aria-label="Previous seven days">←</button>
+            <button id="pageNext" type="button" aria-label="Next seven days">→</button>
+          </div>
+        </div>
+        <div id="weekGrid"></div>
+        <div class="plegend">
+          <span><i class="ptarget"></i><span data-cn="原定">Target</span></span>
+          <span><i class="pplaced"></i><span data-cn="排入 / 上限">Placed / limit</span></span>
+          <span><i class="poff"></i><span data-cn="休息">Day off</span></span>
+          <span data-cn="点日期可调整上限">Select a day to change its limit</span>
+        </div>
+        <div id="dayDetail" hidden></div>
+        <div id="advisory"></div>
+        <div id="changeLog" hidden class="pline"><span id="changeText"></span><button id="planUndo" type="button" data-cn="撤销上次调整">Undo last change</button></div>
+      </div>
+      <div class="pbox prows">
+        <div class="pline">
+          <h2 data-cn="逐项核对">Review list</h2>
+          <div class="pfilters" id="planFilters"></div>
+        </div>
+        <div id="reviewRows"></div>
+        <div id="planPages" class="pline"></div>
+      </div>
+      <div class="pbox pexports">
+        <h2 data-cn="保存到本机">Save locally</h2>
+        <label class="pcheck"><input type="checkbox" id="useNames"><span data-cn="在计划和日历中保留科目名称">Include topic names in the plan and calendar</span></label>
+        <p class="phint" id="namesPreview"></p>
+        <div class="pbar">
+          <button id="exportEvents" type="button" class="pprimary" data-cn="导出日历 .ics">Export calendar .ics</button>
+          <button id="exportPlan" type="button" data-cn="保存计划 JSON">Save plan JSON</button>
+          <button id="exportAudit" type="button" data-cn="导出时间明细">Save date map</button>
+          <button id="exportStats" type="button" data-cn="仅保存统计">Counts only</button>
+        </div>
+        <p class="phint" data-cn="日历包含全天事件，标记为空闲。再次导入可能重复。时间明细隐藏科目名，统计还会省略日期。">Calendar entries are all-day and marked free. Importing again may duplicate events. The date map drops names. Counts also omit dates.</p>
+      </div>
+      <details class="pbox phelp">
+        <summary data-cn="排期依据与文件说明">How scheduling and files work</summary>
+        <p data-cn="每个间隔都从学习日计算，只能在学习日之后、计划期间之内复习。原定日期落在区间外的任务也保留。">Every offset starts at the study date. Reviews must fall after that day, within the period. Even targets outside the period are counted.</p>
+        <p data-cn="先排进尽量多的复习，再依次缩小最大移动天数、各次移动天数的平方和，以及被排在同一天的复习对数。多个同样好的方案只展示一个。">First fit as many reviews as possible. Then minimize the largest shift, the sum of squared shifts and finally pairs scheduled together. One of any equally good schedules is shown.</p>
+        <p data-cn="支持 1 至 24 个主题、12 个不同的间隔、180 次复习和最长 366 天。每日上限为 1 至 24 次，单日可设为零。前后最多挪动 14 天。">Use 1–24 topics, up to 12 distinct offsets, 180 reviews and 366 days. Set 1–24 per day, or zero on a specific date. Allow shifts of up to 14 days.</p>
+        <p data-cn="可打开保存的计划，或从学习日志导出日期清单。请选择 study-dates.json，避免导入含笔记的备份。日历只读取全天日期，重复全天事件需要先展开。">Open a saved plan or use the study-dates.json handoff from Study Session Ledger. Keep notes and journal backups separate. Only all-day dates are considered. Expand recurring all-day events first.</p>
+        <p data-cn="所有计算都在本地完成。页面刷新后计划会消失，请先保存。">Everything runs locally. Save your plan before refreshing the page.</p>
+      </details>
+    </div>
+  </div>
+  <footer><span data-cn="本地计算 · 无需登录">Local computation · No account</span>
+    <a href="https://github.com/DamienHarry/review-calendar-ics" target="_blank" rel="noopener noreferrer" data-cn="源码与验证方法">Source &amp; verification</a>
+  </footer>
+</main>
+
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -249,6 +582,1273 @@ $("next").onclick=()=>{if(view){view.setUTCMonth(view.getUTCMonth()+1);displayMo
 $("save").onclick=()=>downloadText("review-plan.ics",asICS(plan,new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"")),"text/calendar;charset=utf-8");
 const now=new Date(); $("day").value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
 build();
+</script>
+<script>
+"use strict";
+// Day-level allocation for Review Calendar. The browser and CLI share this file.
+const ReviewPlanner = (() => {
+  const DAY = 86400000;
+  const MAX_BYTES = 262144;
+  const MAX_TOPICS = 24, MAX_TASKS = 180, MAX_FLEX = 14;
+
+  function fail(message, zh) {
+    const error = new Error(message);
+    error.zh = zh;
+    throw error;
+  }
+  function integer(value, a, b) {
+    return Number.isInteger(value) && value >= a && value <= b;
+  }
+  function shape(obj, fields) {
+    return obj && typeof obj === "object" && !Array.isArray(obj) &&
+      Object.keys(obj).length === fields.length && fields.every(k => Object.hasOwn(obj, k));
+  }
+  function day(value) {
+    if (typeof value === "string" && /^(?!0000)\d{4}-\d\d-\d\d$/.test(value)) {
+      const d = Date.parse(value + "T00:00:00Z") / DAY;
+      if (Number.isInteger(d) && iso(d) === value) return d;
+    }
+    fail("Enter a real date as YYYY-MM-DD.", "请用 YYYY-MM-DD 输入实际存在的日期。");
+  }
+  function iso(d) {
+    const date = new Date(d * DAY);
+    if (!(date.getUTCFullYear() >= 1 && date.getUTCFullYear() <= 9999)) {
+      fail("Review dates must fit years 0001–9999.", "复习日期须位于公元 1 至 9999 年内。");
+    }
+    return date.toISOString().slice(0, 10);
+  }
+
+  // Never silently use the last copy of a repeated limit, subject or date.
+  function parse(text) {
+    if (typeof text !== "string" || text.length > MAX_BYTES ||
+        new TextEncoder().encode(text).length > MAX_BYTES) {
+      fail("Use one UTF-8 JSON file up to 256 KiB.", "请选择不超过 256 KiB 的 UTF-8 JSON 文件。");
+    }
+    text = text.replace(/^\uFEFF/, "");
+    let input;
+    try { input = JSON.parse(text); }
+    catch { fail("Check the JSON syntax.", "请检查 JSON 格式。"); }
+    const stack = [];
+    for (const m of text.matchAll(/"(?:[^"\\]|\\.)*"|[{}\[\]]|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g)) {
+      const token = m[0];
+      if (token === "{" || token === "[") {
+        stack.push(token === "{" ? new Set() : null);
+        if (stack.length > 8) fail("Too many nesting levels.", "文件嵌套层级过多。");
+      } else if (token === "}" || token === "]") stack.pop();
+      else if (token[0] === '"') {
+        let at = m.index + token.length;
+        while (/\s/.test(text[at])) at++;
+        if (text[at] !== ":") continue;
+        const seen = stack[stack.length - 1], key = JSON.parse(token);
+        if (seen.has(key)) fail("Repeated property in JSON.", "JSON 中有重复属性。");
+        seen.add(key);
+      } else if (!/^\d{1,4}$/.test(token)) {
+        fail("Use small whole numbers in JSON.", "JSON 数值请使用非负整数。");
+      }
+    }
+    return input;
+  }
+
+  function topics(raw) {
+    if (!Array.isArray(raw) || !integer(raw.length, 1, MAX_TOPICS)) {
+      fail("Choose 1–24 different topics.", "请选择 1 至 24 个不同的主题。");
+    }
+    const names = new Set();
+    return raw.map((item, i) => {
+      if (!shape(item, ["topic", "studied"]) || typeof item.topic !== "string" ||
+          !item.topic.trim() || item.topic.length > 160 ||
+          /[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069\ud800-\udfff]/u.test(item.topic)) {
+        fail("Check the topic on row " + (i+1) + ". Use 1–160 printable characters.",
+             "请检查第 " + (i+1) + " 行。主题须有 1 至 160 个可显示的字符。");
+      }
+      const name = item.topic.trim().normalize("NFC");
+      if (names.has(name)) {
+        fail("Use one study date per topic. Check row " + (i+1) + ".",
+             "每个主题只填一个学习日，请检查第 " + (i+1) + " 行。");
+      }
+      names.add(name);
+      day(item.studied);
+      return {topic: name, studied: item.studied};
+    });
+  }
+
+  function calendar(input) {
+    const fields = ["format", "from", "through", "limit", "days", "flex",
+                    "skipWeekends", "off", "exceptions", "topics"];
+    if (!shape(input, fields) || input.format !== "review-plan/1") {
+      fail("Expected a review-plan/1 file. Do not import a journal backup.",
+           "请选择 review-plan/1 计划文件。请勿导入日志备份。");
+    }
+    const from = day(input.from), through = day(input.through);
+    if (!integer(through - from, 0, 365) || input.through === "9999-12-31") {
+      fail("Plan 1–366 consecutive days, ending by 9999-12-30.",
+           "计划需覆盖连续的 1 至 366 天，最晚到 9999-12-30。");
+    }
+    if (!integer(input.limit, 1, MAX_TOPICS) || !integer(input.flex, 0, MAX_FLEX)) {
+      fail("Set a daily limit of 1–24 and a shift of 0–14 days.",
+           "每天可排 1 至 24 次，每次最多挪动 0 至 14 天。");
+    }
+    if (!Array.isArray(input.days) || !integer(input.days.length, 1, 12) ||
+        input.days.some(d => !integer(d, 1, 365)) || new Set(input.days).size !== input.days.length) {
+      fail("Use 1–12 distinct day offsets between 1 and 365.",
+           "请输入 1 至 12 个不同的复习间隔，每个为 1 至 365 天。");
+    }
+    if (!Array.isArray(input.off) || !Array.isArray(input.exceptions) ||
+        input.off.length + input.exceptions.length > 366 || typeof input.skipWeekends !== "boolean") {
+      fail("Check the dates off and daily limits.", "请检查休息日和每日上限。");
+    }
+    const overrides = new Map();
+    function special(date, limit) {
+      const d = day(date);
+      if (d < from || d > through || overrides.has(d) || !integer(limit, 0, MAX_TOPICS)) {
+        fail("Use each special date once inside the plan. Limits can be 0–24.",
+             "休息日与调整日期须在计划内，不能重复。单日上限为 0 至 24 次。");
+      }
+      overrides.set(d, limit);
+    }
+    for (const date of input.off) special(date, 0);
+    for (const row of input.exceptions) {
+      if (!shape(row, ["date", "limit"])) {
+        fail("Each exception needs a date and a limit.", "单日调整需要日期和上限。");
+      }
+      special(row.date, row.limit);
+    }
+    const list = topics(input.topics);
+    if (list.length * input.days.length > MAX_TASKS) {
+      fail("Use up to 180 reviews. Reduce topics or intervals.", "复习总数最多 180 次，请减少主题或间隔。");
+    }
+    const dates = Array.from({length: through-from+1}, (_, index) => {
+      const d = from + index, weekend = [0, 6].includes(new Date(d * DAY).getUTCDay());
+      const limit = overrides.get(d) ?? (weekend && input.skipWeekends ? 0 : input.limit);
+      return {date: iso(d), limit, weekend};
+    });
+    const intervals = [...input.days].sort((a, b) => a-b);
+    const tasks = [];
+    for (const [i, data] of list.entries()) {
+      const anchor = day(data.studied);
+      for (const offset of intervals) {
+        const target = anchor + offset;
+        tasks.push({id: tasks.length + 1, topic: i+1, offset, due: iso(target),
+                    center: target-from, first: Math.max(0, anchor+1-from)});
+      }
+    }
+    return {dates, tasks, subjects: list, flex: input.flex};
+  }
+
+
+  // A unit of flow represents one review. The intermediate (topic, day)
+  // vertex gives that topic at most one review per day, across all offsets.
+  function graph(data, flex, costed, expand = false) {
+    const {tasks, dates, subjects} = data, n = tasks.length;
+    const edges = [[], []]; // 0 source, 1 sink
+    function vertex() { edges.push([]); return edges.length - 1; }
+    function connect(a, b, room, cost = 0) {
+      const edge = {to: b, room, cost, rev: edges[b].length};
+      edges[a].push(edge);
+      edges[b].push({to: a, room: 0, cost: -cost, rev: edges[a].length-1});
+      return edge;
+    }
+    function send(u, e, quantity) {
+      e.room -= quantity;
+      edges[e.to][e.rev].room += quantity;
+    }
+    const unit = 1 + n * (n - 1) / 2; // larger than all possible pairs
+    const addedSlot = (1 + n * flex * flex) * unit;
+    const calendarNodes = dates.map(({limit}) => {
+      const id = vertex();
+      if (!costed) connect(id, 1, limit);
+      else {
+        // An extra slot costs more than every possible move and load pair.
+        // Parallel arcs with cost 0,1,... count pairs that share a day.
+        const bound = expand && limit ? subjects.length : Math.min(limit, subjects.length);
+        for (let k = 0; k < bound; k++) connect(id, 1, 1, k + (k >= limit ? addedSlot : 0));
+      }
+      return id;
+    });
+    const pairs = new Map();
+    const offers = tasks.map(task => {
+      const id = vertex(), options = [];
+      connect(0, id, 1);
+      const lo = Math.max(task.first, task.center - flex);
+      const hi = Math.min(dates.length - 1, task.center + flex);
+      for (let d = lo; d <= hi; d++) {
+        // Closed dates matter for the shortage explanation, even at cap 0.
+        if (costed && !dates[d].limit) continue;
+        const key = task.topic * dates.length + d;
+        if (!pairs.has(key)) {
+          const v = vertex();
+          connect(v, calendarNodes[d], 1);
+          pairs.set(key, v);
+        }
+        const cost = costed ? (d-task.center) ** 2 * unit : 0;
+        // Greater than the entire source flow. A finite minimum cut never
+        // crosses this edge, so all options of a reachable task stay visible.
+        options.push({d, link: connect(id, pairs.get(key), n+1, cost)});
+      }
+      return {task, id, options};
+    });
+    return {edges, offers, send};
+  }
+
+  // Dinic feasibility check. After the final failed augmentation, the source
+  // side of the cut also gives a concrete set of requests with too few slots.
+  function capacity(data, flex, explain = false) {
+    const {edges, offers, send} = graph(data, flex, false);
+    const level = new Int32Array(edges.length);
+    const next = new Int32Array(edges.length);
+    const queue = new Int32Array(edges.length);
+    function reachable() {
+      level.fill(-1);
+      level[0] = 0;
+      queue[0] = 0;
+      let last = 1;
+      for (let i = 0; i < last; i++) {
+        const u = queue[i];
+        for (const e of edges[u]) {
+          if (e.room && level[e.to] < 0) {
+            level[e.to] = level[u] + 1;
+            queue[last++] = e.to;
+          }
+        }
+      }
+      return level[1] >= 0;
+    }
+    // All augmenting paths here have unit bottlenecks at the source.
+    function augment(u) {
+      if (u === 1) return true;
+      while (next[u] < edges[u].length) {
+        const e = edges[u][next[u]];
+        if (e.room && level[e.to] === level[u]+1 && augment(e.to)) {
+          send(u, e, 1);
+          return true;
+        }
+        next[u]++;
+      }
+      return false;
+    }
+    let count = 0;
+    while (reachable()) {
+      next.fill(0);
+      while (augment(0)) count++;
+    }
+    if (!explain || count === offers.length) return {count};
+    const indices = [], available = new Map();
+    for (const {task, id, options} of offers) {
+      if (level[id] < 0) continue;
+      indices.push(task.id);
+      for (const {d} of options) {
+        if (!available.has(d)) available.set(d, new Set());
+        available.get(d).add(task.topic);
+      }
+    }
+    const days = [...available.keys()].sort((a,b) => a-b).map(d => {
+      const {date, limit} = data.dates[d];
+      const distinct = available.get(d).size;
+      return {date, limit, distinct, usable: Math.min(limit, distinct)};
+    });
+    const slots = days.reduce((acc, d) => acc + d.usable, 0);
+    if (indices.length-slots !== offers.length-count) throw new Error("Inconsistent shortage certificate.");
+    return {count, proof: {tasks: indices, days, required: indices.length, slots, short: indices.length-slots}};
+  }
+
+  // Binary heap ordered by (distance, node) for reproducible shortest paths.
+  function before(a, b) { return a.dist < b.dist || (a.dist === b.dist && a.id < b.id); }
+  function push(heap, item) {
+    let i = heap.length;
+    heap.push(item);
+    while (i > 0) {
+      const parent = (i-1) >> 1;
+      if (!before(item, heap[parent])) break;
+      heap[i] = heap[parent];
+      i = parent;
+    }
+    heap[i] = item;
+  }
+  function pop(heap) {
+    const head = heap[0], tail = heap.pop();
+    if (heap.length) {
+      let i = 0;
+      while (2*i+1 < heap.length) {
+        let child = 2*i+1;
+        if (child+1 < heap.length && before(heap[child+1], heap[child])) child++;
+        if (!before(heap[child], tail)) break;
+        heap[i] = heap[child];
+        i = child;
+      }
+      heap[i] = tail;
+    }
+    return head;
+  }
+
+  // Successive shortest augmenting paths with reduced costs. Reverse edges
+  // can reassign earlier choices. Every cost is an exact, safe integer.
+  function assign(data, flex, count, expand = false) {
+    const {edges, offers, send} = graph(data, flex, true, expand);
+    const potential = new Float64Array(edges.length);
+    const dist = new Float64Array(edges.length);
+    const previous = new Int32Array(edges.length);
+    const path = new Array(edges.length);
+    for (let step = 0; step < count; step++) {
+      const heap = [{id: 0, dist: 0}];
+      dist.fill(Infinity);
+      dist[0] = 0;
+      while (heap.length) {
+        const {id: u, dist: best} = pop(heap);
+        if (best !== dist[u]) continue;
+        for (const e of edges[u]) {
+          if (!e.room) continue;
+          const d = best + e.cost + potential[u] - potential[e.to];
+          if (d >= dist[e.to]) continue;
+          dist[e.to] = d;
+          previous[e.to] = u;
+          path[e.to] = e;
+          push(heap, {id: e.to, dist: d});
+        }
+      }
+      if (!Number.isFinite(dist[1])) {
+        if (expand) return null;
+        throw new Error("Schedule does not match its feasibility bound.");
+      }
+      for (let i = 0; i < dist.length; i++) if (Number.isFinite(dist[i])) potential[i] += dist[i];
+      for (let v = 1; v !== 0; v = previous[v]) send(previous[v], path[v], 1);
+    }
+    const load = data.dates.map(() => 0);
+    const rows = offers.map(({task, id, options}) => {
+      const picked = options.find(o => edges[o.link.to][o.link.rev].room);
+      if (picked) load[picked.d]++;
+      return {
+        id: task.id, topic: task.topic, offset: task.offset, due: task.due,
+        date: picked ? data.dates[picked.d].date : null,
+        shift: picked ? picked.d - task.center : null,
+      };
+    });
+    return {rows, load};
+  }
+
+
+  function minimumFlex(data, count, lo, hi) {
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (capacity(data, mid).count >= count) hi = mid;
+      else lo = mid + 1;
+    }
+    return lo;
+  }
+  function solve(input) {
+    const data = calendar(input);
+    const {dates, tasks, flex} = data;
+    const {count, proof} = capacity(data, flex, true);
+    const short = tasks.length - count;
+    const smallest = minimumFlex(data, count, 0, flex);
+    const {rows, load} = assign(data, smallest, count);
+    const onTarget = dates.map(() => 0);
+    let outside = 0;
+    for (const task of tasks) {
+      if (task.center >= 0 && task.center < dates.length) onTarget[task.center]++;
+      else outside++;
+    }
+    const changes = rows.filter(r => r.shift !== null && r.shift !== 0);
+    const summary = {
+      format: "review-counts/1", topics: data.subjects.length, reviews: rows.length, assigned: count, short,
+      available: dates.reduce((n, d) => n + d.limit, 0),
+      outside, moved: changes.length, maxShift: smallest,
+      squaredDays: changes.reduce((n, r) => n + r.shift ** 2, 0),
+      pairs: load.reduce((n, x) => n + x*(x-1)/2, 0),
+    };
+    const result = {
+      format: "review-schedule/1", summary, rows,
+      dates: dates.map((p, i) => ({...p, target: onTarget[i], used: load[i]})),
+      proof: proof || null, repair: null, widen: null,
+    };
+    if (short) {
+      // Preview two alternatives. Neither may open a closed day, change the
+      // period, drop a target or put two sessions of one topic on a date.
+      const relaxed = assign(data, flex, rows.length, true);
+      if (relaxed) {
+        result.repair = relaxed.load.flatMap((limit, i) =>
+          limit > dates[i].limit ? [{date: dates[i].date, limit, add: limit-dates[i].limit}] : []);
+      }
+      if (flex < MAX_FLEX && capacity(data, MAX_FLEX).count === rows.length) {
+        result.widen = minimumFlex(data, rows.length, flex+1, MAX_FLEX);
+      }
+    }
+    return result;
+  }
+  function apply(input, result, choice) {
+    if (choice === "widen" && result.widen != null) return {...input, flex: result.widen};
+    if (choice === "repair" && result.repair) {
+      const limits = new Map(input.exceptions.map(item => [item.date, item.limit]));
+      for (const {date, limit} of result.repair) limits.set(date, limit);
+      return {...input, exceptions: Array.from(limits, ([date, limit]) => ({date, limit}))};
+    }
+    fail("This adjustment is unavailable.", "当前没有可选的调整。");
+  }
+
+  function roster(value) {
+    if (!shape(value, ["format", "topics"]) || value.format !== "study-dates/1") {
+      fail("Select study-dates/1 or review-plan/1. Keep journal backups in Study Session Ledger.",
+           "请选择 study-dates/1 或 review-plan/1。日志备份请留在学习日志里。");
+    }
+    return topics(value.topics);
+  }
+  function scheduleFor(list, days = [1, 3, 7], flex = 1) {
+    const anchors = list.map(t => day(t.studied));
+    return {
+      format: "review-plan/1", topics: list, days, flex, limit: 2, skipWeekends: false,
+      from: iso(Math.min(...anchors) + Math.max(1, Math.min(...days)-flex)),
+      through: iso(Math.max(...anchors) + Math.max(...days)+flex),
+      off: [], exceptions: [],
+    };
+  }
+
+  return {day, iso, parse, calendar, solve, apply, roster, scheduleFor, MAX_BYTES};
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = ReviewPlanner;
+
+"use strict";
+// Local, date-only iCalendar exchange. Never resolve an attachment or URL.
+const CalendarExchange = (() => {
+  const planner = typeof module !== "undefined" && module.exports ? require("./balance.cjs") : ReviewPlanner;
+  const MAX_ICS = 2 * 1024 * 1024;
+  function fail(message, zh) {
+    const error = new Error(message);
+    error.zh = zh;
+    throw error;
+  }
+  function invalid() {
+    fail("Use a complete UTF-8 iCalendar 2.0 file with valid all-day dates.",
+         "请选择完整的 UTF-8 iCalendar 2.0 文件，并检查全天事件日期。");
+  }
+
+  function fold(line) {
+    const encoder = new TextEncoder();
+    let out = "", count = 0;
+    for (const c of line) {
+      const bytes = encoder.encode(c).length;
+      if (count + bytes > 75) {
+        out += "\r\n ";
+        count = 1;
+      }
+      out += c;
+      count += bytes;
+    }
+    return out;
+  }
+  function escape(value) {
+    return value.replace(/\\/g,"\\\\").replace(/\r\n?|\n/g,"\\n").replace(/[,;]/g, c => "\\" + c);
+  }
+  function alias(index, zh) {
+    return (zh ? "科目 " : "Topic ") + String(index).padStart(2, "0");
+  }
+  function titles(config, names, zh) {
+    const list = planner.calendar(config).subjects;
+    return list.map((item, i) => names ? item.topic : alias(i+1, zh));
+  }
+  function planFile(config, names = false, zh = false) {
+    const labels = titles(config, names, zh);
+    return {...config, topics: config.topics.map((t, i) => ({topic: labels[i], studied: t.studied}))};
+  }
+  function calendarFile(config, result, {names = false, zh = false, batch, stamp}) {
+    if (result.summary.short) {
+      fail("Resolve all pending reviews before exporting iCalendar.", "请先安排完所有待定复习，再导出日历。");
+    }
+    if (!/^[0-9a-f]{32}$/.test(batch) || !/^\d{8}T\d{6}Z$/.test(stamp)) {
+      throw new Error("Expected a batch ID and UTC stamp.");
+    }
+    const labels = titles(config, names, zh);
+    const order = [...config.days].sort((a,b) => a-b);
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Review Calendar//Study plan 1//EN",
+                   "CALSCALE:GREGORIAN"];
+    for (const row of [...result.rows].sort((a,b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id-b.id))) {
+      const round = order.indexOf(row.offset) + 1;
+      const summary = labels[row.topic-1] + (zh ? " · 第 " + round + " 次复习" : " · Review " + round);
+      const end = planner.iso(planner.day(row.date)+1);
+      lines.push("BEGIN:VEVENT", "UID:" + batch + "-" + row.id + "@review-calendar.local",
+                 "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + row.date.replaceAll("-",""),
+                 "DTEND;VALUE=DATE:" + end.replaceAll("-",""), "TRANSP:TRANSPARENT",
+                 "SUMMARY:" + escape(summary), "END:VEVENT");
+    }
+    return lines.concat("END:VCALENDAR").map(fold).join("\r\n") + "\r\n";
+  }
+
+  // Only inspect property names, date boundaries, status and transparency.
+  // Separators inside quoted property parameters do not end the header.
+  function property(line) {
+    let quoted = false, colon = -1;
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === '"') quoted = !quoted;
+      if (!quoted && line[i] === ":") { colon = i; break; }
+    }
+    if (colon < 1) invalid();
+    const head = line.slice(0, colon);
+    const key = head.split(";",1)[0].toUpperCase();
+    if (!/^[A-Z0-9-]+$/.test(key)) invalid();
+    return {key, head: head.toUpperCase(), value: line.slice(colon+1)};
+  }
+  function dateOnly(prop) {
+    const s = prop.value;
+    if (!/^\d{8}$/.test(s) || (prop.head !== prop.key+";VALUE=DATE" && prop.head !== prop.key)) invalid();
+    return planner.day(s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6));
+  }
+  function rangeFor(item) {
+    if (!item.DTSTART) invalid();
+    const start = dateOnly(item.DTSTART);
+    if (item.DTEND && item.DURATION) invalid();
+    let end = start + 1;
+    if (item.DTEND) end = dateOnly(item.DTEND);
+    if (item.DURATION) {
+      const match = /^\+?P(\d{1,6})([WD])$/i.exec(item.DURATION.value);
+      if (!match) invalid();
+      end = start + +match[1] * (match[2].toUpperCase() === "D" ? 1 : 7);
+    }
+    if (end <= start) invalid();
+    return {start, end};
+  }
+  function readDays(raw, from, through, includeFree = false) {
+    const lo = planner.day(from), hi = planner.day(through);
+    if (lo > hi || hi - lo > 365) invalid();
+    if (typeof raw !== "string" || raw.length > MAX_ICS || new TextEncoder().encode(raw).length > MAX_ICS) {
+      fail("Choose an iCalendar file up to 2 MiB.", "日历文件不得超过 2 MiB。");
+    }
+    const text = raw.replace(/^\uFEFF/, "").replace(/\r?\n[ \t]/g, "");
+    if (/\r(?!\n)|\0/.test(text)) invalid();
+    const stack = [], ids = new Set();
+    const counts = {events: 0, timed: 0, free: 0, cancelled: 0, outside: 0, included: 0};
+    const spans = new Int32Array(hi-lo+2);
+    const tracked = new Set(["DTSTART","DTEND","DURATION","TRANSP","STATUS","UID"]);
+    let opened = false, closed = false, version = false, item = null, recurring = false;
+    function finish() {
+      const state = item.STATUS?.value.toUpperCase();
+      if (state === "CANCELLED" && !recurring) { counts.cancelled++; return; }
+      if (!item.DTSTART) invalid();
+      if (/^\d{8}T\d{6}Z?$/i.test(item.DTSTART.value) && !/;VALUE=DATE(?:;|$)/.test(item.DTSTART.head)) {
+        counts.timed++;
+        return;
+      }
+      if (recurring) {
+        fail("Expand recurring all-day events to individual dates first. No dates were applied.",
+             "请先把重复的全天事件展开成单独日期。本次没有应用任何日期。");
+      }
+      const {start, end} = rangeFor(item);
+      if (item.UID) {
+        if (ids.has(item.UID.value)) {
+          fail("Duplicate all-day event IDs. Export one calendar snapshot first.",
+               "存在重复的全天事件编号，请导出单一版本的日历。");
+        }
+        ids.add(item.UID.value);
+      }
+      const flag = item.TRANSP?.value.toUpperCase();
+      if (flag != null && !["TRANSPARENT","OPAQUE"].includes(flag)) invalid();
+      if (!includeFree && flag === "TRANSPARENT") { counts.free++; return; }
+      if (start > hi || end <= lo) { counts.outside++; return; }
+      counts.included++;
+      spans[Math.max(start,lo)-lo]++;
+      spans[Math.min(end,hi+1)-lo]--;
+    }
+    for (const line of text.split(/\r?\n/)) {
+      if (!line) continue;
+      if (closed || line.length > 65536) invalid();
+      const p = property(line), what = p.value.toUpperCase();
+      if (p.key === "BEGIN") {
+        if (!/^[A-Z0-9-]+$/.test(what) || stack.length >= 8 || what === "VALARM" && !stack.length) invalid();
+        if (!stack.length) {
+          if (opened || what !== "VCALENDAR") invalid();
+          opened = true;
+        } else if (what === "VCALENDAR") invalid();
+        if (what === "VEVENT") {
+          if (stack.length !== 1 || ++counts.events > 5000) invalid();
+          item = Object.create(null);
+          recurring = false;
+        }
+        stack.push(what);
+      } else if (p.key === "END") {
+        if (stack.pop() !== what) invalid();
+        if (what === "VEVENT") { finish(); item = null; }
+        if (what === "VCALENDAR") closed = true;
+      } else if (!stack.length) invalid();
+      else if (stack.length === 1) {
+        if (p.key === "VERSION") {
+          if (version || what !== "2.0") invalid();
+          version = true;
+        }
+        if ((p.key === "CALSCALE" && what !== "GREGORIAN") ||
+            (p.key === "METHOD" && what !== "PUBLISH")) invalid();
+      } else if (item && stack.length === 2) {
+        if (["RRULE","RDATE","EXDATE","EXRULE","RECURRENCE-ID"].includes(p.key)) recurring = true;
+        if (tracked.has(p.key)) {
+          if (Object.hasOwn(item, p.key)) invalid();
+          item[p.key] = p;
+        }
+      }
+    }
+    if (!version || !closed || stack.length) invalid();
+    const dates = [];
+    let n = 0;
+    for (let i = 0; i <= hi-lo; i++) {
+      n += spans[i];
+      if (n) dates.push(planner.iso(lo+i));
+    }
+    return {counts, dates};
+  }
+
+  function closeDates(config, days) {
+    const actual = planner.calendar(config).dates;
+    const requested = new Set(days);
+    const fresh = new Set(actual.filter(d => d.limit && requested.has(d.date)).map(d => d.date));
+    return {...config, off: [...config.off, ...fresh].sort(),
+            exceptions: config.exceptions.filter(item => !fresh.has(item.date))};
+  }
+  return {fold, alias, planFile, calendarFile, readDays, closeDates, MAX_ICS};
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = CalendarExchange;
+
+(() => {
+const SAMPLE = {"format":"review-plan/1","from":"2028-02-28","through":"2028-03-05","days":[1,3,7],"limit":2,"flex":1,"skipWeekends":false,"off":["2028-02-29"],"exceptions":[],"topics":[{"topic":"Optics","studied":"2028-02-27"},{"topic":"Waves","studied":"2028-02-27"},{"topic":"Circuits","studied":"2028-02-27"}]};
+const engine = ReviewPlanner, transfer = CalendarExchange;
+const root = $("planner");
+const labels = [...root.querySelectorAll("[data-cn]")].map(el => [el, el.textContent, el.dataset.cn]);
+let zh = /^zh\b/i.test(navigator.language || "");
+let config, result, backup, dirty = false, revision = 0, offPreview = null;
+let pageStart = 0, chosen = null, filter = "all", listPage = 0, batchId = "";
+let sampleNames = false, change = null;
+const palette = ["#7c60c9", "#068179", "#bb5b20", "#aa4a87", "#437ac4", "#79832c"];
+const local = (en, cn) => zh ? cn : en;
+const button = (text, id, action, cls = "") => {
+  const b = element("button", text, cls);
+  b.type = "button";
+  if (id) b.id = id;
+  b.onclick = action;
+  return b;
+};
+function element(tag, text, className) {
+  const el = document.createElement(tag);
+  if (text != null) el.textContent = text;
+  if (className) el.className = className;
+  return el;
+}
+function describe(el, text) {
+  el.setAttribute("aria-label", text);
+  el.title = text;
+}
+function dot(i) {
+  const icon = element("i", null, "pdot");
+  icon.setAttribute("aria-hidden","true");
+  icon.style.setProperty("--dot", palette[i % palette.length]);
+  return icon;
+}
+function say(text = "", isError = false) {
+  $("planMessage").textContent = text;
+  $("planMessage").toggleAttribute("data-error", isError);
+  if (isError) $("planMessage").scrollIntoView({block:"nearest"});
+}
+function showError(error) {
+  say(error.zh ? local(error.message,error.zh) :
+      local("Unable to read this file. Use UTF-8 and check the format and size.",
+            "无法读取，请检查文件格式、UTF-8 编码和大小。"), true);
+}
+function invalid(en, cn) {
+  const e = Error(en);
+  e.zh = cn;
+  throw e;
+}
+function dayLabel(date, year = false) {
+  const [y, m, d] = date.split("-");
+  if (zh) return (year ? y+"年" : "") + Number(m)+"月"+Number(d)+"日";
+  return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][Number(m)-1] +
+         " " + Number(d) + (year ? ", "+y : "");
+}
+function dateRange(a, b) {
+  if (a === b) return dayLabel(a,true);
+  if (a.slice(0,4) !== b.slice(0,4)) return a + " – " + b;
+  return zh ? dayLabel(a,true) + " – " + dayLabel(b) : dayLabel(a) + " – " + dayLabel(b,true);
+}
+function standardExample() {
+  return {...SAMPLE, topics:SAMPLE.topics.map((t,i) => ({...t,
+    topic:zh ? ["光学","波动","电路"][i] : t.topic}))};
+}
+function refreshTopics() {
+  const entries = [...$("topicRows").children];
+  entries.forEach((row,i) => {
+    const number = i+1;
+    describe(row.children[1], local("Topic "+number, "科目 "+number));
+    describe(row.children[2], local("Study date "+number, "学习日 "+number));
+    describe(row.children[3], local("Remove topic "+number, "移除科目 "+number));
+    row.children[3].disabled = entries.length === 1;
+    row.children[0].style.setProperty("--dot",palette[i%palette.length]);
+  });
+  $("addTopic").disabled = entries.length >= 24;
+}
+function addRow(topic, studied) {
+  const row = element("div",null,"ptopic");
+  const title = element("input"), date = element("input");
+  title.value = topic;
+  title.maxLength = 160;
+  title.spellcheck = false;
+  date.type = "date";
+  date.value = studied;
+  const remove = button("×","", () => {
+    row.remove();
+    refreshTopics();
+    sampleNames = false;
+    invalidatePlan();
+    $("addTopic").focus();
+  });
+  row.append(dot(0),title,date,remove);
+  $("topicRows").append(row);
+  return title;
+}
+function fill(input) {
+  $("topicRows").replaceChildren();
+  for (const item of input.topics) addRow(item.topic, item.studied);
+  refreshTopics();
+  $("planDays").value = input.days.join(", ");
+  $("planFrom").value = input.from;
+  $("planThrough").value = input.through;
+  $("planLimit").value = input.limit;
+  $("planFlex").value = input.flex;
+  $("planWeekends").checked = input.skipWeekends;
+  $("planOff").value = input.off.join(", ");
+  $("planSpecial").value = input.exceptions.map(row => row.date+" "+row.limit).join("\n");
+  overrideLabel();
+}
+function overrideLabel() {
+  const n = $("planSpecial").value.trim().split(/\r?\n/).filter(s => s.trim()).length;
+  $("limitsLabel").textContent = local("Daily overrides","单日上限调整") + (n ? " ("+n+")" : "");
+}
+function number(text) {
+  if (!/^\d{1,4}$/.test(text)) invalid("Use whole numbers for limits and intervals.","上限和间隔请填写整数。");
+  return Number(text);
+}
+function splitList(id) {
+  return $(id).value.trim().split(/[，,\s]+/).filter(Boolean);
+}
+function formInputs() {
+  const topics = [...$("topicRows").children].map(row => ({
+    topic:row.children[1].value.trim().normalize("NFC"), studied:row.children[2].value,
+  }));
+  const exceptions = $("planSpecial").value.split(/\r?\n/).filter(s => s.trim()).map(line => {
+    const parts = line.trim().split(/[，,\s]+/);
+    if (parts.length !== 2) invalid("Enter each daily override as YYYY-MM-DD and a number.",
+                                     "请在每行填写一个日期和一个数字，格式如 2028-02-28 3。");
+    return {date:parts[0],limit:number(parts[1])};
+  });
+  return {
+    format:"review-plan/1", topics, exceptions,
+    from:$("planFrom").value, through:$("planThrough").value,
+    days:splitList("planDays").map(number), limit:number($("planLimit").value),
+    flex:number($("planFlex").value), skipWeekends:$("planWeekends").checked,
+    off:splitList("planOff"),
+  };
+}
+function clearImport() {
+  offPreview = null;
+  $("includeFree").checked = false;
+  $("daysPreview").hidden = true;
+  $("dayList").textContent = "";
+}
+function invalidatePlan() {
+  revision++;
+  clearImport();
+  dirty = true;
+  overrideLabel();
+  $("pendingChange").hidden = false;
+  $("planBadge").textContent = local("Previous result","上次结果");
+  $("planBadge").removeAttribute("data-fit");
+  $("planUndo").disabled = true;
+  $("dayDetail").hidden = true;
+  $("advisory").hidden = true;
+  for (const el of root.querySelectorAll(".pexports button, #weekGrid button, .pdate button")) el.disabled = true;
+  say();
+}
+function load(input, notice, {undo = true, example = false, keepPage = false} = {}) {
+  const next = engine.solve(input);
+  if (input.topics.some(t => t.topic !== t.topic.trim().normalize("NFC"))) {
+    input = {...input,topics:engine.calendar(input).subjects};
+  }
+  revision++;
+  clearImport();
+  if (undo) backup = config ? {input:config, example:sampleNames} : null;
+  config = input;
+  result = next;
+  sampleNames = example;
+  change = notice;
+  dirty = false;
+  batchId = "";
+  if (!keepPage) pageStart = 0;
+  chosen = null;
+  listPage = 0;
+  filter = "all";
+  $("planUndo").disabled = false;
+  $("pendingChange").hidden = true;
+  $("useNames").checked = false;
+  $("advisory").hidden = false;
+  fill(input);
+  render();
+  say();
+}
+function showSchedule() {
+  if (matchMedia("(max-width:915px)").matches) {
+    $("summaryHeading").tabIndex = -1;
+    $("summaryHeading").focus({preventScroll:true});
+    $("summaryHeading").scrollIntoView({block:"start"});
+  }
+}
+function metrics() {
+  const s = result.summary;
+  const entries = [
+    [s.assigned + " / " + s.reviews, local("Reviews placed","已排复习")],
+    [s.available, local("Available slots","可用位置")],
+    [s.moved, local("Shifted reviews","日期有调整")],
+    ["±" + s.maxShift + local(" d"," 天"),local("Largest shift","最大调整")],
+  ];
+  const host = $("planMetrics");
+  host.replaceChildren();
+  for (const [value,label] of entries) {
+    const tile = element("div");
+    tile.append(element("strong",value),element("span",label));
+    host.append(tile);
+  }
+  const badge = $("planBadge");
+  badge.textContent = s.short ? local(s.short+" pending",s.short+" 次待定") : local("All placed","全部排入");
+  badge.toggleAttribute("data-fit", !s.short);
+}
+function slots() {
+  const days = result.dates.slice(pageStart,pageStart+7);
+  const block = $("weekGrid");
+  const height = Math.max(1,...days.flatMap(d => [d.target,d.used]));
+  block.replaceChildren();
+  $("rangeText").textContent = dateRange(days[0].date,days[days.length-1].date);
+  $("pageBack").disabled = dirty || !pageStart;
+  $("pageNext").disabled = dirty || pageStart+7 >= result.dates.length;
+  for (const d of days) {
+    const day = d.date;
+    const box = button(null, "day-"+day, () => {
+      chosen = chosen === day ? null : day;
+      slots();
+      $("day-"+day).focus({preventScroll:true});
+    },"pday");
+    box.disabled = dirty;
+    const detail = local(day+" · Target "+d.target+" · Placed "+d.used+" of "+d.limit,
+                         day+" · 原定 "+d.target+" 次 · 排入 "+d.used+" 次，上限 "+d.limit+" 次");
+    box.title = detail;
+    box.setAttribute("aria-pressed",String(day === chosen));
+    box.dataset.conflict = String(!!result.proof?.days.some(slot => slot.date === day));
+    const idx = new Date(day+"T00:00:00Z").getUTCDay();
+    const name = local(["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][idx], "周"+"日一二三四五六"[idx]);
+    const bars = element("span",null,"pbars");
+    bars.setAttribute("aria-hidden","true");
+    if (!d.limit && !d.target) bars.append(element("i",null,"poff"));
+    else {
+      for (const [v,cls] of [[d.target,"ptarget"],[d.used,"pplaced"]]) {
+        const mark = element("i",null,cls);
+        mark.style.height = (v/height*100)+"%";
+        if (!v) mark.style.visibility = "hidden";
+        bars.append(mark);
+      }
+    }
+    box.append(element("span",name,"pweekday"), element("strong",day.slice(8)), bars,
+               element("span",d.limit ? d.used + "/" + d.limit : local("Off","休息"),"pratio"));
+    box.append(element('span', ' · '+detail,'psr'));
+    block.append(box);
+  }
+  displayDay();
+}
+
+function displayDay() {
+  const host = $("dayDetail");
+  host.replaceChildren();
+  host.hidden = !chosen || dirty;
+  if (host.hidden) return;
+  const d = result.dates.find(day => day.date === chosen);
+  const names = key => result.rows.filter(row => row[key] === d.date)
+    .map(row => config.topics[row.topic-1].topic).join(local(", ","、")) || local("None","无");
+  host.append(element("strong", dayLabel(d.date,true)),
+              element("p", local("Original targets  ·  ","原定　")+names("due")),
+              element("p", local("Scheduled  ·  ","实排　")+names("date")));
+  const actions = element("div",null,"pbar");
+  const field = element("input");
+  field.type = "number";
+  field.min = "0"; field.max = "24"; field.step = "1";
+  field.id = "dateLimit";
+  field.value = d.limit;
+  const label = element("label",local("Daily limit","当天上限"));
+  label.htmlFor = field.id;
+  const changeLimit = (reset = false) => {
+    try {
+      const exceptions = config.exceptions.filter(o => o.date !== d.date);
+      const off = config.off.filter(date => date !== d.date);
+      if (!reset) {
+        const limit = number(field.value);
+        if (!limit) off.push(d.date);
+        else exceptions.push({date:d.date,limit});
+      }
+      load({...config, exceptions, off}, [dayLabel(d.date) + " updated",dayLabel(d.date)+"已调整"],
+           {example:sampleNames,keepPage:true});
+      $("day-"+d.date).focus({preventScroll:true});
+    } catch (err) { showError(err); }
+  };
+  field.onkeydown = e => { if (e.key==="Enter") { e.preventDefault(); changeLimit(); } };
+  actions.append(label,field,button(local("Apply","应用"),"changeLimit",() => changeLimit(),"pprimary"),
+                button(local("Use default","恢复默认"),"restoreLimit",() => changeLimit(true),"plink"));
+  host.append(actions);
+}
+function adjust(key) {
+  if (dirty) return;
+  try {
+    const updated = engine.apply(config,result,key);
+    const notice = key === "repair" ? ["Daily limits updated","已调整指定日期上限"] :
+      ["New window ±"+updated.flex+" days","已允许前后挪动 "+updated.flex+" 天"];
+    load(updated,notice,{example:sampleNames});
+    $("planUndo").focus({preventScroll:true});
+  } catch (err) { showError(err); }
+}
+function advise() {
+  const host = $("advisory"), {proof, repair, widen, summary} = result;
+  host.replaceChildren();
+  host.toggleAttribute("data-fit", !proof);
+  if (!proof) {
+    host.append(element("h3",local("Every review fits.","全部复习都排进去了。")),
+      element("p",summary.maxShift ? local("Minimum flexibility needed with these limits · ±"+summary.maxShift+" d.",
+                                          "按当前上限，至少需要允许前后挪动 "+summary.maxShift+" 天。")
+                                  : local("All reviews land on their target dates.","每次复习都能安排在原定当天。")));
+    const actions = element("div",null,"pbar");
+    actions.append(button(local("Save options","查看导出选项"),"jumpExport", () => {
+      $("useNames").focus({preventScroll:true});
+      $("useNames").closest(".pexports").scrollIntoView({block:"center"});
+    },"pprimary"));
+    if (summary.moved) actions.append(button(local("Inspect "+summary.moved+" date changes","核对 "+summary.moved+" 处调整"),"jumpMoved",() => {
+      $("filter-moved").click();
+      $("planFilters").scrollIntoView({block:"center"});
+    }));
+    host.append(actions);
+  } else {
+    const days = proof.days;
+    const n = proof.required, m = proof.slots;
+    host.append(element("h3",local(n+(n===1?" review has ":" reviews compete for ")+m+" usable "+(m===1?"slot":"slots"),
+                                   n+" 次复习，只有 "+m+" 个可用位置")));
+    if (!days.length) {
+      host.append(element("p", local("These targets are outside the period or too close to the study date. Check the period and offsets.",
+                                    "这些复习在所选期间内没有合法日期。请检查计划起止日、学习日和间隔。")));
+    } else {
+      const named = days.length <= 3 ? days.map(d => dayLabel(d.date) + local(" ("+d.usable+")","（"+d.usable+" 次）")).join(local(", ","、"))
+                                    : local(days.length+" eligible dates",days.length+" 个候选日期");
+      host.append(element("p",local("Only " + named + " can be used. Spare slots elsewhere cannot take these reviews.",
+                                   "它们只能排在"+named+"。其他日期有空也无法接下这些复习。")));
+    }
+    const actions = element("div",null,"pbar");
+    if (repair) {
+      const total = repair.reduce((s, d) => s+d.add,0);
+      const label = repair.length === 1 ?
+        local("Add "+total+" on "+dayLabel(repair[0].date),dayLabel(repair[0].date)+"增加 "+total+" 个位置") :
+        local("Add "+total+" slots on "+repair.length+" dates", "在 "+repair.length+" 天增加 "+total+" 个位置");
+      actions.append(button(label,"raiseSlots",() => adjust("repair"),"pprimary"));
+      if (repair.length > 1) {
+        const preview = element("details");
+        preview.append(element("summary",local("Preview daily limits","查看上限调整明细")));
+        const ul = element("ul");
+        for (const d of repair) ul.append(element("li",d.date+" · "+(d.limit-d.add)+" → "+d.limit));
+        preview.append(ul);
+        host.append(preview);
+      }
+    }
+    if (widen !== null) {
+      actions.append(button(local("Allow ±"+widen+" days", "允许前后挪动 "+widen+" 天"),"widenPlan",() => adjust("widen"),
+                            repair ? "" : "pprimary"));
+    }
+    if (actions.childElementCount) host.append(actions);
+    else host.append(element("p",local("Neither extra places on open days nor a ±14-day window alone will fit every review. Change the period or open another date.",
+                                        "仅增加开放日上限，或仅放宽到前后 14 天，仍无法排满。可延长计划或开放其他日期。")));
+    const detail = element("details");
+    detail.id = "whyShort";
+    detail.append(element("summary",local("Why this is the exact shortfall","为什么一定差这几个位置")));
+    detail.append(element("p",local("These requests have no other legal dates. Count at most one review per topic per day, up to the daily limit.",
+                                   "下列任务没有其他可选日期。每天最多采用当天可排的不同科目数与每日上限中较小的值。")));
+    const list = element("ul");
+    for (const id of proof.tasks) {
+      const row = result.rows[id-1];
+      list.append(element("li", config.topics[row.topic-1].topic+" · "+row.due+" (+"+row.offset+")"));
+    }
+    detail.append(list);
+    if (days.length) {
+      const limits = element("ul");
+      for (const d of days) limits.append(element("li",d.date+local(" · limit "+d.limit+", topics "+d.distinct+" → "+d.usable,
+                                                                    " · 上限 "+d.limit+"，候选科目 "+d.distinct+" → "+d.usable)));
+      detail.append(limits);
+    }
+    detail.append(element("p", n+" − "+m+" = "+proof.short+local(" pending"," 次待定")));
+    host.append(detail);
+  }
+  if (summary.outside) host.append(element("p",local(summary.outside+" initial targets fall outside this period and still count.",
+                                                    "有 "+summary.outside+" 个原定日期落在计划之外，仍计入总数。")));
+}
+
+function showRows() {
+  const filters = $("planFilters"), host = $("reviewRows");
+  const summary = result.summary;
+  filters.replaceChildren();
+  for (const [key, text, n] of [
+    ["all",local("All","全部"),summary.reviews],
+    ["moved",local("Shifted","已调整"),summary.moved],
+    ["missing",local("Pending","待定"),summary.short],
+  ]) {
+    const chip = button(text+" "+n, "filter-"+key, () => {
+      filter = key;
+      listPage = 0;
+      showRows();
+      $("filter-"+key).focus({preventScroll:true});
+    });
+    chip.setAttribute("aria-pressed",String(key===filter));
+    filters.append(chip);
+  }
+  function kind(r) { return r.date === null ? "missing" : r.shift ? "moved" : "fixed"; }
+  const list = result.rows.filter(r => filter==="all" || filter===kind(r)).sort((a,b) => {
+    const x = a.date || a.due, y = b.date || b.due;
+    return x < y ? -1 : x > y ? 1 : a.id-b.id;
+  });
+  host.replaceChildren();
+  const columns = [local("Topic","科目"),local("Target","原定日期"),local("Scheduled","实际安排"),local("Change","变动")];
+  const head = element("div",null,"prline phead");
+  head.setAttribute("role","row");
+  for (const col of columns) {
+    const h = element("span",col);
+    h.setAttribute("role","columnheader");
+    head.append(h);
+  }
+  host.setAttribute("role",list.length ? "table" : "status");
+  host.setAttribute("aria-label",local("Review list","逐项核对"));
+  if (list.length) host.append(head);
+  else host.append(element("p",local("No reviews in this filter.","没有符合筛选的复习。"),"phint"));
+  const count = 12, start = count * listPage;
+  for (const r of list.slice(start,start+count)) {
+    const row = element("div",null,"prline"), title = element("span",null,"psub");
+    row.dataset.task = String(r.id);
+    const label = element("span",config.topics[r.topic-1].topic);
+    label.append(element("small",local("Day +"+r.offset, "第 "+r.offset+" 天")));
+    title.append(dot(r.topic-1),label);
+    row.append(title);
+    for (const [i,date] of [r.due,r.date].entries()) {
+      const el = element(date ? "time":"span", date || "—", date ? "" : "pnone");
+      if (date) el.dateTime = date;
+      if (i === 1) el.classList.add("pactual");
+      el.dataset.label = columns[i+1];
+      el.setAttribute("aria-label",columns[i+1]+" "+(date || local("Pending","待定")));
+      row.append(el);
+    }
+    const titleText = r.date === null ? local("Pending","待定") : r.shift === 0 ? local("On target","原定当天") :
+      (r.shift > 0 ? "+" : "−") + Math.abs(r.shift) + local(" d"," 天");
+    const status = element("span",titleText,"pkind");
+    status.dataset.kind = kind(r);
+    row.append(status);
+    row.setAttribute("role","row");
+    for (const cell of row.children) cell.setAttribute("role","cell");
+    host.append(row);
+  }
+  const nav = $("planPages");
+  nav.replaceChildren();
+  if (list.length > count) {
+    const prev = button(local("Previous","上一页"),"earlierList",() => { listPage--; showRows(); });
+    const next = button(local("Next","下一页"),"laterList",() => { listPage++; showRows(); });
+    prev.disabled = !listPage;
+    next.disabled = start+count >= list.length;
+    nav.append(prev,element("span",(start+1)+"–"+Math.min(start+count,list.length)+" / "+list.length),next);
+  }
+}
+
+function exportLabels() {
+  const save = transfer.planFile(config,$("useNames").checked,zh);
+  const preview = save.topics.slice(0,3).map(item => item.topic).join(local(", ","、")) + (save.topics.length>3 ? " …" : "");
+  $("namesPreview").textContent = local("Saved labels · ","保存时使用的名称　") + preview +
+    (result.summary.short ? local(". Resolve pending reviews to enable .ics export.", "。排完待定复习后才能导出日历。") : "");
+}
+function render() {
+  metrics();
+  slots();
+  advise();
+  showRows();
+  exportLabels();
+  $("changeLog").hidden = !backup;
+  $("changeText").textContent = change ? local(...change) : "";
+  for (const el of root.querySelectorAll(".pexports button")) el.disabled = dirty;
+  $("exportEvents").disabled = dirty || !!result.summary.short;
+  if (dirty) {
+    $("advisory").hidden = true;
+    $("planBadge").textContent = local("Previous result","上次结果");
+    $("planBadge").removeAttribute("data-fit");
+  }
+}
+function language() {
+  for (const [el,en,cn] of labels) el.textContent = local(en,cn);
+  root.lang = local("en","zh-CN");
+  $("planLang").textContent = local("中文","English");
+  describe($("pageBack"),local("Previous seven days","前七天"));
+  describe($("pageNext"),local("Next seven days","后七天"));
+  describe($("planFile"),local("Import a JSON plan or study dates","导入 JSON 计划或学习日期"));
+  describe($("offFile"),local("Choose an all-day calendar","选择全天日历"));
+  if (config) {
+    if (sampleNames && !dirty) {
+      config = {...config, topics:standardExample().topics};
+      fill(config);
+    }
+    refreshTopics();
+    overrideLabel();
+    render();
+    if (offPreview) pendingDays();
+  }
+}
+function routePlanner(event) {
+  const active = location.hash === "#balance";
+  $("classic").hidden = active;
+  root.hidden = !active;
+  document.body.classList.toggle("planning", active);
+  if (active && !config) {
+    language();
+    load(standardExample(),null,{undo:false,example:true});
+  }
+  document.documentElement.lang = active && zh ? "zh-CN" : "en";
+  document.title = active ? local("Balance your reviews","多科复习排期")+" · Review Calendar" : "Review Calendar";
+  if (active && event?.type === "hashchange") $("planHeading").focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+async function fileText(file, limit) {
+  if (file.size > limit) invalid("This file is too large. Use JSON up to 256 KiB or ICS up to 2 MiB.",
+                                   "文件过大，JSON 最多 256 KiB，ICS 最多 2 MiB。");
+  const raw = await file.arrayBuffer();
+  return new TextDecoder("utf-8",{fatal:true}).decode(raw);
+}
+function pendingDays() {
+  const pending = offPreview;
+  if (!pending) return;
+  const preview = $("includeFree").checked ? pending.all : pending.busy;
+  const updated = transfer.closeDates(pending.base,preview.dates);
+  const diff = updated.off.filter(d => !pending.base.off.includes(d));
+  const c = preview.counts;
+  $("daysCount").textContent = local(
+    "New days off "+diff.length+" · timed "+c.timed+" · free skipped "+c.free+" · outside "+c.outside+" · cancelled "+c.cancelled,
+    "新增休息日 "+diff.length+" 天 · 定时 "+c.timed+" 项 · 跳过空闲 "+c.free+" 项 · 范围外 "+c.outside+" 项 · 取消 "+c.cancelled+" 项");
+  $("dayList").textContent = diff.join(local(", ","、"));
+  $("applyDays").disabled = !diff.length;
+  $("daysPreview").hidden = false;
+}
+
+$("planFile").onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const tick = ++revision;
+  clearImport();
+  try {
+    const raw = await fileText(file,engine.MAX_BYTES);
+    if (tick !== revision) return;
+    const parsed = engine.parse(raw);
+    const roster = parsed?.format !== "review-plan/1";
+    const input = roster ? engine.scheduleFor(engine.roster(parsed)) : parsed;
+    load(input,roster ? ["Study dates opened","已导入学习日"] : ["Plan opened","已导入计划"]);
+    showSchedule();
+  } catch (err) { if (tick === revision) showError(err); }
+};
+$("offFile").onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const tick = ++revision;
+  clearImport();
+  try {
+    const base = formInputs();
+    engine.calendar(base);
+    const text = await fileText(file,transfer.MAX_ICS);
+    if (tick !== revision) return;
+    offPreview = {
+      base,
+      busy: transfer.readDays(text,base.from,base.through),
+      all: transfer.readDays(text,base.from,base.through,true),
+    };
+    pendingDays();
+    say();
+    $("includeFree").focus({preventScroll:true});
+    $("daysPreview").scrollIntoView({block:"nearest"});
+  } catch (err) { if (tick === revision) showError(err); }
+};
+$("includeFree").oninput = pendingDays;
+$("cancelDays").onclick = () => { clearImport(); $("openDays").focus(); };
+$("applyDays").onclick = () => {
+  if (!offPreview) return;
+  const selected = $("includeFree").checked ? offPreview.all : offPreview.busy;
+  const next = transfer.closeDates(offPreview.base,selected.dates);
+  try {
+    load(next,["Days off applied","已应用休息日"],{example:sampleNames});
+    showSchedule();
+  } catch (err) { showError(err); }
+};
+$("planImport").onclick = () => $("planFile").click();
+$("openDays").onclick = () => $("offFile").click();
+$("planLang").onclick = () => {
+  zh = !zh;
+  if ($("planMessage").textContent) say();
+  language();
+  routePlanner();
+  $("planLang").focus({preventScroll:true});
+};
+$("planSample").onclick = () => load(standardExample(),["Example loaded","已载入示例"],{example:true});
+$("planUndo").onclick = () => {
+  if (!backup || dirty) return;
+  const prior = backup;
+  backup = null;
+  load(prior.input,null,{example:prior.example,undo:false});
+  $("summaryHeading").tabIndex = -1;
+  $("summaryHeading").focus({preventScroll:true});
+};
+$("pageBack").onclick = () => { pageStart = Math.max(0,pageStart-7); chosen = null; slots(); };
+$("pageNext").onclick = () => { pageStart += 7; chosen = null; slots(); };
+$("addTopic").onclick = () => {
+  const current = $("topicRows").lastElementChild?.children[2].value || "";
+  const field = addRow("",current);
+  sampleNames = false;
+  refreshTopics();
+  invalidatePlan();
+  field.focus();
+};
+$("planForm").oninput = event => {
+  if (["includeFree","offFile"].includes(event.target.id)) return;
+  if ($("topicRows").contains(event.target)) sampleNames = false;
+  invalidatePlan();
+};
+$("planForm").onsubmit = e => {
+  e.preventDefault();
+  try {
+    load(formInputs(),["Plan recalculated","已重新排期"],{example:sampleNames});
+    showSchedule();
+  } catch (err) { showError(err); }
+};
+$("useNames").onchange = exportLabels;
+function saveOutput(kind) {
+  if (dirty) return;
+  try {
+    const names = $("useNames").checked;
+    if (kind === "calendar") {
+      if (result.summary.short) return;
+      if (!batchId) {
+        const random = crypto.getRandomValues(new Uint8Array(16));
+        batchId = [...random].map(n => n.toString(16).padStart(2,"0")).join("");
+      }
+      const stamp = new Date().toISOString().replace(/[-:]/g,"").slice(0,15) + "Z";
+      const text = transfer.calendarFile(config,result,{names,zh,batch:batchId,stamp});
+      downloadText("study-reviews.ics",text,"text/calendar;charset=utf-8");
+      return;
+    }
+    const data = kind === "plan" ? transfer.planFile(config,names,zh) :
+                 kind === "counts" ? result.summary : result;
+    downloadText("review-"+kind+".json",JSON.stringify(data,null,2)+"\n","application/json");
+  } catch (error) { showError(error); }
+}
+$("exportEvents").onclick = () => saveOutput("calendar");
+$("exportPlan").onclick = () => saveOutput("plan");
+$("exportAudit").onclick = () => saveOutput("schedule");
+$("exportStats").onclick = () => saveOutput("counts");
+$("offlineCopy").href = location.href.split("#")[0];
+window.addEventListener("hashchange", routePlanner);
+routePlanner();
+
+})();
 </script>
 </body>
 </html>

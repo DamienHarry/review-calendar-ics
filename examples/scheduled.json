@@ -1,0 +1,144 @@
+{
+  "format": "review-schedule/1",
+  "summary": {
+    "format": "review-counts/1",
+    "topics": 3,
+    "reviews": 9,
+    "assigned": 9,
+    "short": 0,
+    "available": 13,
+    "outside": 0,
+    "moved": 2,
+    "maxShift": 1,
+    "squaredDays": 2,
+    "pairs": 5
+  },
+  "rows": [
+    {
+      "id": 1,
+      "topic": 1,
+      "offset": 1,
+      "due": "2028-02-28",
+      "date": "2028-02-28",
+      "shift": 0
+    },
+    {
+      "id": 2,
+      "topic": 1,
+      "offset": 3,
+      "due": "2028-03-01",
+      "date": "2028-03-02",
+      "shift": 1
+    },
+    {
+      "id": 3,
+      "topic": 1,
+      "offset": 7,
+      "due": "2028-03-05",
+      "date": "2028-03-05",
+      "shift": 0
+    },
+    {
+      "id": 4,
+      "topic": 2,
+      "offset": 1,
+      "due": "2028-02-28",
+      "date": "2028-02-28",
+      "shift": 0
+    },
+    {
+      "id": 5,
+      "topic": 2,
+      "offset": 3,
+      "due": "2028-03-01",
+      "date": "2028-03-01",
+      "shift": 0
+    },
+    {
+      "id": 6,
+      "topic": 2,
+      "offset": 7,
+      "due": "2028-03-05",
+      "date": "2028-03-05",
+      "shift": 0
+    },
+    {
+      "id": 7,
+      "topic": 3,
+      "offset": 1,
+      "due": "2028-02-28",
+      "date": "2028-02-28",
+      "shift": 0
+    },
+    {
+      "id": 8,
+      "topic": 3,
+      "offset": 3,
+      "due": "2028-03-01",
+      "date": "2028-03-01",
+      "shift": 0
+    },
+    {
+      "id": 9,
+      "topic": 3,
+      "offset": 7,
+      "due": "2028-03-05",
+      "date": "2028-03-04",
+      "shift": -1
+    }
+  ],
+  "dates": [
+    {
+      "date": "2028-02-28",
+      "limit": 3,
+      "weekend": false,
+      "target": 3,
+      "used": 3
+    },
+    {
+      "date": "2028-02-29",
+      "limit": 0,
+      "weekend": false,
+      "target": 0,
+      "used": 0
+    },
+    {
+      "date": "2028-03-01",
+      "limit": 2,
+      "weekend": false,
+      "target": 3,
+      "used": 2
+    },
+    {
+      "date": "2028-03-02",
+      "limit": 2,
+      "weekend": false,
+      "target": 0,
+      "used": 1
+    },
+    {
+      "date": "2028-03-03",
+      "limit": 2,
+      "weekend": false,
+      "target": 0,
+      "used": 0
+    },
+    {
+      "date": "2028-03-04",
+      "limit": 2,
+      "weekend": true,
+      "target": 0,
+      "used": 1
+    },
+    {
+      "date": "2028-03-05",
+      "limit": 2,
+      "weekend": true,
+      "target": 3,
+      "used": 2
+    }
+  ],
+  "proof": null,
+  "repair": null,
+  "widen": null
+}

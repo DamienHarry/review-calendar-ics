@@ -1,0 +1,132 @@
+<main id="planner" hidden>
+  <nav class="pnav" aria-label="Review Calendar">
+    <div class="pbrand">
+      <svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true">
+        <rect x="1" y="3" width="38" height="36" rx="11" fill="#5747ad"/>
+        <path d="M12 2V9M28 2V9M7.5 14.5H32.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        <path d="M11 23.5L17 29.5L29 19" stroke="#c4f9d0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Review Calendar
+    </div>
+    <div class="pbar">
+      <a id="openClassic" href="#single" data-cn="单科与演出">Single topic &amp; rehearsals</a>
+      <button id="planLang" type="button">中文</button>
+      <a id="offlineCopy" download="review-calendar.html" data-cn="下载离线版">Save offline</a>
+    </div>
+  </nav>
+  <div class="pintro">
+    <div><h1 id="planHeading" tabindex="-1" data-cn="多科复习排期">Balance your reviews</h1>
+      <p data-cn="保留学习日，按每日上限排期。每科每天最多一次。">Keep study dates fixed. Set a daily limit and review each topic at most once a day.</p>
+    </div>
+    <div class="pbar">
+      <button type="button" id="planSample" data-cn="载入示例">Load example</button>
+      <button type="button" id="planImport" data-cn="导入 JSON">Open JSON</button>
+      <input id="planFile" type="file" accept=".json,application/json" aria-label="JSON" hidden>
+    </div>
+  </div>
+  <div class="pflash" id="planMessage" role="status" aria-live="polite"></div>
+  <div class="pgrid">
+    <aside class="pbox pcontrols" aria-labelledby="pSubjects">
+      <form id="planForm" novalidate autocomplete="off">
+        <div class="pline"><h2 id="pSubjects" data-cn="科目与学习日">Topics &amp; study dates</h2>
+          <button type="button" id="addTopic" class="plink" data-cn="＋ 添加">+ Add</button>
+        </div>
+        <div id="topicRows"></div>
+        <label><span data-cn="距学习日的天数">Days after studying</span>
+          <input id="planDays" type="text" value="1, 3, 7" maxlength="140" spellcheck="false">
+        </label>
+        <div class="pbreak"></div>
+        <h2 data-cn="可用时间">Availability</h2>
+        <div class="ppair">
+          <label><span data-cn="从">From</span><input id="planFrom" type="date"></label>
+          <label><span data-cn="到（含当天）">Through</span><input id="planThrough" type="date"></label>
+          <label><span data-cn="每天上限（次）">Reviews per day</span>
+            <input id="planLimit" type="number" min="1" max="24" step="1" inputmode="numeric" value="2">
+          </label>
+          <label><span data-cn="最多前后挪动（天）">Flexibility (± days)</span>
+            <input id="planFlex" type="number" min="0" max="14" step="1" inputmode="numeric" value="1">
+          </label>
+        </div>
+        <label class="pcheck"><input id="planWeekends" type="checkbox"><span data-cn="周六、周日休息">Keep weekends free</span></label>
+        <div class="pline">
+          <label for="planOff" data-cn="休息日">Days off</label>
+          <button type="button" id="openDays" class="plink" data-cn="读取 .ics">Open .ics</button>
+          <input id="offFile" type="file" accept=".ics,text/calendar" aria-label="iCalendar" hidden>
+        </div>
+        <textarea id="planOff" spellcheck="false" maxlength="5200" rows="2" placeholder="2028-02-29"></textarea>
+        <div id="daysPreview" hidden class="pnotice">
+          <p id="daysCount"></p>
+          <label class="pcheck"><input type="checkbox" id="includeFree"><span data-cn="包含标记为空闲的全天事件">Include all-day events marked free</span></label>
+          <p id="dayList"></p>
+          <div class="pbar"><button type="button" id="applyDays" data-cn="设为休息日">Apply days off</button>
+            <button type="button" id="cancelDays" class="plink" data-cn="取消">Cancel</button></div>
+        </div>
+        <details id="specials">
+          <summary id="limitsLabel">Daily overrides</summary>
+          <p class="phint" data-cn="单日上限优先于周末规则。每行填写日期和次数，不能和休息日重复。">Overrides take priority over weekends. Enter one date and limit per line, excluding days off.</p>
+          <label for="planSpecial" data-cn="日期与次数">Date and limit</label>
+          <textarea id="planSpecial" maxlength="6200" rows="2" placeholder="2028-02-28 3" spellcheck="false"></textarea>
+        </details>
+        <button class="pprimary" id="planSolve" type="submit" data-cn="重新排期">Recalculate</button>
+        <p id="pendingChange" class="phint" hidden data-cn="输入有改动，请重新排期后再导出。">Your inputs changed. Recalculate before saving.</p>
+      </form>
+    </aside>
+    <div class="pdesk">
+      <div class="pbox overview">
+        <div class="pline">
+          <h2 id="summaryHeading" data-cn="本期安排">Schedule</h2>
+          <span class="pchip" role="status" aria-live="polite" id="planBadge"></span>
+        </div>
+        <div id="planMetrics"></div>
+        <div class="pline pdate">
+          <strong id="rangeText"></strong>
+          <div class="pbar">
+            <button id="pageBack" type="button" aria-label="Previous seven days">←</button>
+            <button id="pageNext" type="button" aria-label="Next seven days">→</button>
+          </div>
+        </div>
+        <div id="weekGrid"></div>
+        <div class="plegend">
+          <span><i class="ptarget"></i><span data-cn="原定">Target</span></span>
+          <span><i class="pplaced"></i><span data-cn="排入 / 上限">Placed / limit</span></span>
+          <span><i class="poff"></i><span data-cn="休息">Day off</span></span>
+          <span data-cn="点日期可调整上限">Select a day to change its limit</span>
+        </div>
+        <div id="dayDetail" hidden></div>
+        <div id="advisory"></div>
+        <div id="changeLog" hidden class="pline"><span id="changeText"></span><button id="planUndo" type="button" data-cn="撤销上次调整">Undo last change</button></div>
+      </div>
+      <div class="pbox prows">
+        <div class="pline">
+          <h2 data-cn="逐项核对">Review list</h2>
+          <div class="pfilters" id="planFilters"></div>
+        </div>
+        <div id="reviewRows"></div>
+        <div id="planPages" class="pline"></div>
+      </div>
+      <div class="pbox pexports">
+        <h2 data-cn="保存到本机">Save locally</h2>
+        <label class="pcheck"><input type="checkbox" id="useNames"><span data-cn="在计划和日历中保留科目名称">Include topic names in the plan and calendar</span></label>
+        <p class="phint" id="namesPreview"></p>
+        <div class="pbar">
+          <button id="exportEvents" type="button" class="pprimary" data-cn="导出日历 .ics">Export calendar .ics</button>
+          <button id="exportPlan" type="button" data-cn="保存计划 JSON">Save plan JSON</button>
+          <button id="exportAudit" type="button" data-cn="导出时间明细">Save date map</button>
+          <button id="exportStats" type="button" data-cn="仅保存统计">Counts only</button>
+        </div>
+        <p class="phint" data-cn="日历包含全天事件，标记为空闲。再次导入可能重复。时间明细隐藏科目名，统计还会省略日期。">Calendar entries are all-day and marked free. Importing again may duplicate events. The date map drops names. Counts also omit dates.</p>
+      </div>
+      <details class="pbox phelp">
+        <summary data-cn="排期依据与文件说明">How scheduling and files work</summary>
+        <p data-cn="每个间隔都从学习日计算，只能在学习日之后、计划期间之内复习。原定日期落在区间外的任务也保留。">Every offset starts at the study date. Reviews must fall after that day, within the period. Even targets outside the period are counted.</p>
+        <p data-cn="先排进尽量多的复习，再依次缩小最大移动天数、各次移动天数的平方和，以及被排在同一天的复习对数。多个同样好的方案只展示一个。">First fit as many reviews as possible. Then minimize the largest shift, the sum of squared shifts and finally pairs scheduled together. One of any equally good schedules is shown.</p>
+        <p data-cn="支持 1 至 24 个主题、12 个不同的间隔、180 次复习和最长 366 天。每日上限为 1 至 24 次，单日可设为零。前后最多挪动 14 天。">Use 1–24 topics, up to 12 distinct offsets, 180 reviews and 366 days. Set 1–24 per day, or zero on a specific date. Allow shifts of up to 14 days.</p>
+        <p data-cn="可打开保存的计划，或从学习日志导出日期清单。请选择 study-dates.json，避免导入含笔记的备份。日历只读取全天日期，重复全天事件需要先展开。">Open a saved plan or use the study-dates.json handoff from Study Session Ledger. Keep notes and journal backups separate. Only all-day dates are considered. Expand recurring all-day events first.</p>
+        <p data-cn="所有计算都在本地完成。页面刷新后计划会消失，请先保存。">Everything runs locally. Save your plan before refreshing the page.</p>
+      </details>
+    </div>
+  </div>
+  <footer><span data-cn="本地计算 · 无需登录">Local computation · No account</span>
+    <a href="https://github.com/DamienHarry/review-calendar-ics" target="_blank" rel="noopener noreferrer" data-cn="源码与验证方法">Source &amp; verification</a>
+  </footer>
+</main>

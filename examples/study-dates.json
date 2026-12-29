@@ -1,0 +1,17 @@
+{
+  "format": "study-dates/1",
+  "topics": [
+    {
+      "topic": "Optics",
+      "studied": "2028-02-27"
+    },
+    {
+      "topic": "Waves",
+      "studied": "2028-02-27"
+    },
+    {
+      "topic": "Circuits",
+      "studied": "2028-02-27"
+    }
+  ]
+}

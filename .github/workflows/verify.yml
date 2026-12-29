@@ -20,4 +20,6 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - run: node --test calendar.test.cjs
+      - run: node --test balance.test.cjs calendar.test.cjs
+      - run: node build.cjs --check
+      - run: node balance.cjs examples/week.json --adjust slots --format counts --check
