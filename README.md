@@ -18,6 +18,8 @@ Open the [demo](https://damienharry.github.io/review-calendar-ics/#balance) or s
 
 Use [Study Session Ledger](https://damienharry.github.io/study-session-ledger/#review) to select subjects and download `study-dates.json`. **Open JSON** accepts that [date list](examples/study-dates.json) or a saved [plan](examples/week.json). Never submit a full journal backup. The planner has no use for notes, minutes or record IDs.
 
+You can also import completed steps from [FieldAtlas](https://damienharry.github.io/DamienHarry/demos/fieldatlas/#route). Mark the steps actually studied together and save their study date. Four steps on February 27, 2028 give 12 reviews under the defaults. All fit, with six moved by one day. The file uses step numbers so keep the checklist for your own reference.
+
 Choose daily capacity, maximum movement, date range and days off. Dates are inclusive, every offset is relative to its own study date and the earliest legal review is the **following day**. Targets outside the period still count. The planner never schedules the same topic twice in one day. Select a day in the chart for a one-day limit. Explicit limits can reopen weekends. Change any input and recalculate before exporting.
 
 ### Bring days off from a calendar

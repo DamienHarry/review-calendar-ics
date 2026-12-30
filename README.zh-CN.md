@@ -19,6 +19,8 @@
 
 在[示例学习日志](https://damienharry.github.io/study-session-ledger/#review)里选择科目，下载 `study-dates.json`。回到日历点「导入 JSON」，选择[学习日期清单](examples/study-dates.json)或已保存的计划。只需要科目或代号与学习日期，请保留完整日志备份供日志工具自己使用。
 
+也可从 [FieldAtlas](https://damienharry.github.io/DamienHarry/demos/fieldatlas/#route-zh) 勾选同一天确实学过的步骤，下载学习记录。以 2028 年 2 月 27 日学完四步为例，默认生成 12 次复习。全部都能排下，其中 6 次需要挪动一天。文件使用步骤编号，请保留清单供本机对照。
+
 新日期清单默认使用第 1、3、7 天，每天最多 2 次，可前后挪动 1 天。计划从最早学习日的次日开始，到最后一次学习后的第 8 天结束。每个间隔从对应的学习日开始计算。日期范围含首尾，范围外的原定复习也计入总数。同一科目一天最多复习一次。
 
 ## 把假期设为休息日
